@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 
 // Dirección pública del sitio: con ella se arman las URL absolutas de la canonical, Open Graph y el sitemap.
 // Con un dominio propio se cambia solo aquí (y la Site URL de Supabase).
-export const SITE_URL = "https://libtual.vercel.app";
+export const SITE_URL = "https://libtual.com";
 
 // Páginas públicas, las que van en el sitemap.
 export const PUBLIC_PATHS = ["/", "/ingresar", "/registro"];
