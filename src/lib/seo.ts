@@ -5,7 +5,7 @@ import type { Metadata } from "next";
 export const SITE_URL = "https://libtual.com";
 
 // Páginas públicas, las que van en el sitemap.
-export const PUBLIC_PATHS = ["/", "/ingresar", "/registro", "/terminos"];
+export const PUBLIC_PATHS = ["/", "/ingresar", "/registro", "/terminos", "/privacidad"];
 
 // La imagen al compartir, generada por app/opengraph-image.
 const SHARE_IMAGE = { url: "/opengraph-image", width: 1200, height: 630, alt: "Libtual: tu librería virtual de libros leídos y por leer" };
