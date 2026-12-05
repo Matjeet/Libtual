@@ -136,8 +136,9 @@ export default function PrivacyPage() {
 
       <LegalSection title="11. Cambios a esta política">
         <p>
-          Si cambiamos esta política, actualizaremos la fecha de arriba. Si el cambio es importante, te lo avisaremos y te pediremos que lo aceptes antes
-          de seguir usando Libtual.
+          Podemos cambiar esta política en cualquier momento, por ejemplo si agregamos un proveedor nuevo, un servicio adicional o publicidad dentro de
+          Libtual. Cuando lo hagamos, actualizaremos la fecha de arriba. Si el cambio es importante, te lo avisaremos antes de que entre en vigor y, si
+          necesitamos tu autorización para un tratamiento nuevo, te pediremos que la aceptes antes de seguir usando Libtual.
         </p>
       </LegalSection>
 
