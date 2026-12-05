@@ -75,48 +75,77 @@ export default function TermsPage() {
       <LegalSection title="7. Lo que no está permitido">
         <ul className="flex flex-col gap-2">
           <li>Publicar contenido ilegal, ofensivo o que viole los derechos de otras personas, incluidos los derechos de autor.</li>
+          <li>Publicar mensajes de odio o hirientes (ver punto 8).</li>
           <li>Intentar entrar a cuentas ajenas o a partes del servicio que no son para ti.</li>
           <li>Atacar, sobrecargar o interferir con el funcionamiento de Libtual.</li>
-          <li>Usar programas automáticos para crear cuentas o extraer información del servicio.</li>
+          <li>Usar bots o programas automáticos para crear cuentas o contenido de forma masiva, o para extraer información del servicio (ver punto 9).</li>
         </ul>
       </LegalSection>
 
-      <LegalSection title="8. Lo que es de Libtual">
+      <LegalSection title="8. Mensajes de odio y contenido hiriente">
+        <p>
+          Libtual no acepta mensajes de odio contra comunidades, grupos étnicos o raciales, ni contra personas con algún tipo de discapacidad. Tampoco
+          aceptamos mensajes hirientes que ataquen o humillen a una persona.
+        </p>
+        <p>
+          Si identificamos este tipo de contenido, podemos eliminarlo. Si la conducta se repite, podemos eliminar la cuenta desde la que se produce.
+        </p>
+      </LegalSection>
+
+      <LegalSection title="9. Uso de bots">
+        <p>
+          No está permitido usar bots ni programas automáticos para crear cuentas o registrar contenido de forma masiva dentro de Libtual, como libros en
+          la librería. Si notamos un abuso de bots, Libtual podrá tomar las medidas que considere necesarias para mitigar la situación.
+        </p>
+      </LegalSection>
+
+      <LegalSection title="10. Opiniones políticas, religiosas y sociales">
+        <p>
+          Libtual no está a favor ni en contra de ningún grupo político o religioso. Lo único que prioriza es que no se difundan mensajes de odio.
+        </p>
+        <p>
+          Cada persona puede expresar libremente sus posiciones políticas, religiosas, sociales y de otro tipo, siempre desde el respeto por los demás y
+          por la diversidad de cada cultura que habita el planeta.
+        </p>
+      </LegalSection>
+
+      <LegalSection title="11. Lo que es de Libtual">
         <p>
           El nombre, el logo, el diseño, las ilustraciones y el código de Libtual nos pertenecen o los usamos con permiso de sus autores. Las imágenes de
           los cuadros se ofrecen solo para decorar tu habitación dentro de Libtual.
         </p>
       </LegalSection>
 
-      <LegalSection title="9. Eliminar tu cuenta">
+      <LegalSection title="12. Eliminar tu cuenta">
         <p>
           Puedes eliminar tu cuenta cuando quieras desde tu perfil. Al hacerlo se borran de forma permanente tus datos y tus libros. Podemos suspender o
           eliminar una cuenta que incumpla estos términos; salvo en casos graves, te avisaremos antes por correo.
         </p>
       </LegalSection>
 
-      <LegalSection title="10. Responsabilidad">
+      <LegalSection title="13. Responsabilidad">
         <p>
           Libtual se ofrece tal como está y sin costo. En la medida que lo permita la ley, no respondemos por pérdidas de información, interrupciones del
           servicio o daños indirectos derivados de su uso. Te recomendamos no usar Libtual como el único lugar donde guardas información importante.
         </p>
       </LegalSection>
 
-      <LegalSection title="11. Cambios a estos términos">
+      <LegalSection title="14. Cambios a estos términos">
         <p>
-          Si cambiamos estos términos, actualizaremos la fecha de arriba. Si el cambio es importante, te lo avisaremos y te pediremos que lo aceptes
-          antes de seguir usando Libtual.
+          Podemos cambiar estos términos en cualquier momento, por ejemplo para agregar funciones, servicios o reglas nuevas. Cuando lo hagamos,
+          actualizaremos la fecha de arriba. Si el cambio es importante, te lo avisaremos antes de que entre en vigor y te pediremos que lo aceptes antes
+          de seguir usando Libtual.
         </p>
       </LegalSection>
 
-      <LegalSection title="12. Ley aplicable">
+      <LegalSection title="15. Ley aplicable">
         <p>
           Estos términos se rigen por las leyes de la República de Colombia. Cualquier controversia se resolverá ante los jueces de Colombia, sin perjuicio
           de los derechos que te dé como consumidor la ley de tu país.
         </p>
       </LegalSection>
 
-      <LegalSection title="13. Contacto">
+      <LegalSection title="16. Contacto">
         <p>Si tienes preguntas sobre estos términos, escríbenos a <LegalEmail />.</p>
       </LegalSection>
     </LegalTemplate>
