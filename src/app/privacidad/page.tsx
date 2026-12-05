@@ -39,8 +39,9 @@ export default function PrivacyPage() {
             letras), el orden de tu estantería y los cuadros que eliges.
           </li>
           <li>
-            <strong>En tu dispositivo:</strong> una cookie de sesión para que no tengas que ingresar en cada visita, y el tema que eliges (claro u oscuro).
-            No usamos cookies de publicidad ni de analítica.
+            <strong>En tu dispositivo:</strong> cookies de inicio de sesión, para que no tengas que ingresar en cada visita. Se borran al cerrar sesión; si no
+            la cierras, pueden durar hasta 400 días. El tema que eliges (claro u oscuro) se guarda en el almacenamiento de tu navegador. No usamos cookies de
+            publicidad ni de analítica.
           </li>
           <li>
             <strong>Registros técnicos:</strong> nuestros proveedores guardan por un tiempo limitado datos como tu dirección IP y tu navegador, para que el
