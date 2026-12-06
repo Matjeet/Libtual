@@ -42,7 +42,8 @@ export function LegalMenu() {
         onClick={() => setOpen(!open)}
         className="inline-flex size-11 items-center justify-center rounded-full transition hover:bg-foreground/10"
       >
-        <CircleAlert aria-hidden="true" className="size-7" />
+        {/* Más pequeño que el icono del perfil (size-7) para que no compitan; el botón sigue midiendo 44 px. */}
+        <CircleAlert aria-hidden="true" className="size-5" />
       </button>
 
       {open && (
