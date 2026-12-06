@@ -276,17 +276,17 @@ body {
 
 /*
  * Calendario (DayPicker, usado en DateField): mismos tokens que el resto de la app.
- * Mobile-first: en celulares el calendario ocupa el ancho de la pantalla y los 7 días se reparten el espacio
- * (7 × 44 px no caben en 320 px con márgenes); desde sm los días tienen 44 px fijos.
+ * Mobile-first: los días miden 44 px (7 × 44 px = 308 px, mínimo táctil) en todos los anchos. En celulares el
+ * calendario va centrado sobre el campo, a unos 6 px de los bordes en 320 px; desde sm se alinea a la derecha del campo.
  */
 .calendar .rdp-root {
   --rdp-accent-color: var(--primary);
   --rdp-accent-background-color: var(--surface);
   --rdp-today-color: var(--foreground);
   --rdp-day-height: 2.75rem;
-  --rdp-day-width: auto;
+  --rdp-day-width: 2.75rem;
   --rdp-day_button-height: 2.75rem;
-  --rdp-day_button-width: 100%;
+  --rdp-day_button-width: 2.75rem;
   --rdp-nav-height: 2.75rem;
   --rdp-nav_button-height: 2.75rem;
   --rdp-nav_button-width: 2.75rem;
@@ -309,11 +309,6 @@ body {
 }
 
 @media (width >= 40rem) {
-  .calendar .rdp-root {
-    --rdp-day-width: 2.75rem;
-    --rdp-day_button-width: 2.75rem;
-  }
-
   .calendar .rdp-months,
   .calendar .rdp-month,
   .calendar .rdp-month_grid {

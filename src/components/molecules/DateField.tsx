@@ -93,7 +93,7 @@ export function DateField({ id, value, onChange, onBlur, calendarLabel, classNam
           id={dialogId}
           role="dialog"
           aria-label={calendarLabel}
-          className="calendar absolute -inset-x-4 z-20 mt-1 rounded-lg border border-foreground/20 bg-background p-1 text-foreground shadow-lg sm:left-auto sm:right-0 sm:p-3"
+          className="calendar absolute left-1/2 z-20 mt-1 w-[308px] -translate-x-1/2 rounded-lg bg-background p-0 text-foreground shadow-lg sm:left-auto sm:right-0 sm:w-auto sm:translate-x-0 sm:border sm:border-foreground/20 sm:p-3"
         >
           <DayPicker
             mode="single"
