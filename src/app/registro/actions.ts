@@ -18,6 +18,8 @@ export async function register(_prev: RegisterState, formData: FormData): Promis
     username: read("username").trim(),
     country: read("country"),
     birthDate: read("birthDate"),
+    terms: read("terms"),
+    privacy: read("privacy"),
   };
 
   const supabase = await createClient();
@@ -38,7 +40,15 @@ export async function register(_prev: RegisterState, formData: FormData): Promis
   const { data, error } = await supabase.auth.signUp({
     email: values.email,
     password: values.password,
-    options: { data: { username: values.username, country: values.country, birth_date: values.birthDate } },
+    options: {
+      data: {
+        username: values.username,
+        country: values.country,
+        birth_date: values.birthDate,
+        terms_accepted: values.terms === "on",
+        privacy_accepted: values.privacy === "on",
+      },
+    },
   });
 
   if (error) {

@@ -40,6 +40,8 @@ function form(overrides: Record<string, string> = {}) {
     username: " ana_23 ",
     country: "CO",
     birthDate: yearsAgo(30),
+    terms: "on",
+    privacy: "on",
     ...overrides,
   };
   Object.entries(values).forEach(([key, value]) => data.set(key, value));
@@ -63,7 +65,9 @@ describe("register (server action)", () => {
     expect(db.signUp).toHaveBeenCalledWith({
       email: "ana@correo.com",
       password: "Clave#2026",
-      options: { data: { username: "ana_23", country: "CO", birth_date: yearsAgo(30) } },
+      options: {
+        data: { username: "ana_23", country: "CO", birth_date: yearsAgo(30), terms_accepted: true, privacy_accepted: true },
+      },
     });
     expect(redirect).toHaveBeenCalledWith("/inicio");
   });
@@ -80,6 +84,12 @@ describe("register (server action)", () => {
     db.country = null;
     const result = await register({}, form({ country: "ES" }));
     expect(result.fieldErrors?.country).toBe("Selecciona un país de la lista.");
+    expect(db.signUp).not.toHaveBeenCalled();
+  });
+
+  test("sin aceptar los términos o la privacidad no crea la cuenta", async () => {
+    const result = await register({}, form({ terms: "", privacy: "" }));
+    expect(Object.keys(result.fieldErrors ?? {}).sort()).toEqual(["privacy", "terms"]);
     expect(db.signUp).not.toHaveBeenCalled();
   });
 

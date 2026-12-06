@@ -1,7 +1,7 @@
 // Reglas del registro compartidas por el formulario (validación al salir de cada campo) y la server action.
 import { ageOn } from "./age.ts";
 
-export type RegisterField = "email" | "password" | "username" | "country" | "birthDate";
+export type RegisterField = "email" | "password" | "username" | "country" | "birthDate" | "terms" | "privacy";
 export type RegisterValues = Record<RegisterField, string>;
 export type Country = { code: string; name: string; adultAge: number };
 
@@ -77,6 +77,12 @@ export function validateField(
       if (!country && minAdultAge && ageOn(value, today) < minAdultAge) {
         return `Debes tener al menos ${minAdultAge} años para registrarte.`;
       }
+      return;
+    case "terms":
+      if (value !== "on") return "Debes aceptar los términos y condiciones para crear tu cuenta.";
+      return;
+    case "privacy":
+      if (value !== "on") return "Debes aceptar la política de privacidad para crear tu cuenta.";
       return;
   }
 }

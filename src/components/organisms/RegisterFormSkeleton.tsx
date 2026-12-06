@@ -12,6 +12,12 @@ export function RegisterFormSkeleton() {
           <div className="h-5" />
         </div>
       ))}
+      {Array.from({ length: 2 }, (_, i) => (
+        <div key={i} className="flex flex-col gap-1.5">
+          <Skeleton className="h-11 w-full" />
+          <div className="h-5" />
+        </div>
+      ))}
       <Skeleton className="mt-2 h-11 w-full rounded-full" />
     </div>
   );
