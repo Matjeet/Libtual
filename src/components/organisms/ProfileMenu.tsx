@@ -112,10 +112,10 @@ export function ProfileMenu({ profile }: { profile: Profile }) {
           aria-label="Mi perfil"
           className="absolute inset-x-4 top-full mt-4 flex flex-col gap-4 rounded-2xl bg-card p-5 text-foreground shadow-lg ring-1 ring-foreground/10 sm:left-auto sm:right-6 sm:w-80 lg:right-8 xl:right-12"
         >
-          {/* Pico de la burbuja: un cuadrado girado, centrado bajo el icono (el panel y el icono comparten borde derecho). */}
+          {/* Pico de la burbuja: un cuadrado girado, centrado bajo el icono, que está a la izquierda del menú legal (44 px + 4 de separación). */}
           <span
             aria-hidden="true"
-            className="absolute -top-2.5 right-3 size-5 rotate-45 rounded-tl-[3px] border-l border-t border-foreground/10 bg-card"
+            className="absolute -top-2.5 right-15 size-5 rotate-45 rounded-tl-[3px] border-l border-t border-foreground/10 bg-card"
           />
           {/* Formulario con server action: cierra la sesión aunque el JavaScript aún no haya cargado. */}
           <form action={signOut} className="self-end">
