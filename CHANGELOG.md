@@ -1,0 +1,69 @@
+# Changelog
+
+Aquí se anotan los cambios de cada versión de Libtual, de la más nueva a la más antigua.
+
+El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y las versiones usan [versionado semántico](https://semver.org/lang/es/).
+
+## [Sin publicar]
+
+### Agregado
+
+- Página de términos y condiciones (`/terminos`), con reglas sobre mensajes de odio, uso de bots y neutralidad política y religiosa.
+- Página de política de privacidad (`/privacidad`), según la Ley 1581 de 2012 de Colombia.
+- El registro pide aceptar los términos y la política de privacidad, con un enlace a cada documento. Se guarda la versión aceptada de cada uno y la fecha.
+- Pie de página con enlaces a los términos y la privacidad, para visitantes sin sesión.
+- Con sesión iniciada, un ícono de información legal en el header, a la derecha del perfil, con los mismos enlaces.
+
+### Cambiado
+
+- El header queda fijo arriba al hacer scroll.
+
+### Corregido
+
+- Los días del calendario de fecha de nacimiento miden 44 px en celulares.
+- Los mensajes de error de términos y privacidad caben en una línea y no mueven el formulario.
+
+## [1.1.0] - 2026-12-02
+
+### Agregado
+
+- Dominio propio: libtual.com.
+- URL canónica y datos para compartir (Open Graph y X) en cada página pública.
+- Imagen para compartir los enlaces de Libtual en redes.
+- Sitemap, declarado en `robots.txt`.
+
+## [1.0.1] - 2026-11-25
+
+### Corregido
+
+- En el formulario del libro, la etiqueta "Fuente de la descripción" ahora dice "Fuente del comentario".
+
+## [1.0.0] - 2026-11-25
+
+Primera versión pública.
+
+### Agregado
+
+- **Cuenta:** registro con correo, contraseña (con sus requisitos a la vista), nombre de usuario, país (lista con banderas y búsqueda) y fecha de nacimiento (calendario). Se valida la mayoría de edad según el país.
+- **Ingreso** con correo y contraseña, y cierre de sesión.
+- **Perfil:** menú en el header para ver el correo y el país, cambiar el nombre de usuario (verifica que esté libre), elegir el tema (predeterminado, claro u oscuro) y eliminar la cuenta con confirmación por contraseña.
+- **Habitación** (`/inicio`): estantería de madera, bolsa de papel, mesa con portarretrato y dos cuadros. En pantallas pequeñas se recorre como carrusel de tres paneles (deslizar, arrastrar, flechas o teclado).
+- **Mercado de arte:** al hacer clic en un cuadro se elige su imagen.
+- **Crear un libro** desde la bolsa: título, autor, año, páginas, género, estado de lectura, colores, fuentes (30 en seis grupos), comentario de hasta 4000 caracteres y cita de hasta 300. Al firmarlo vuela a la estantería.
+- **Libros en la estantería:** el lomo crece según las páginas y lleva un marcapáginas del color del estado (pendiente, leyendo, terminado). Al hacer clic se abre el libro; con la pluma se edita.
+- **Ordenar la estantería** arrastrando los libros o con las flechas del teclado. La pizarra ordena por orden propio, más antiguos, más nuevos o recién actualizados, y filtra por género.
+- **Eliminar un libro** arrastrándolo al bote de basura, con confirmación.
+- **Sitio:** portada con la presentación de Libtual, fondo animado de libros, logo y favicon de estantería, modo oscuro, títulos y descripciones por página, `robots.txt` y página 404 en español.
+- Diseño mobile-first de 320 a 1920 px, con áreas táctiles de 44 px y skeletons mientras carga el contenido.
+
+## [0.1.0] - 2026-11-07
+
+### Agregado
+
+- Base del proyecto: portada con header, logo y botón.
+
+[Sin publicar]: https://github.com/Matjeet/Libtual/compare/v1.1.0...develop
+[1.1.0]: https://github.com/Matjeet/Libtual/compare/v1.0.1...v1.1.0
+[1.0.1]: https://github.com/Matjeet/Libtual/compare/v1.0.0...v1.0.1
+[1.0.0]: https://github.com/Matjeet/Libtual/compare/v0.1.0...v1.0.0
+[0.1.0]: https://github.com/Matjeet/Libtual/releases/tag/v0.1.0
