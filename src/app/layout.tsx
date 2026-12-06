@@ -27,8 +27,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="es"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${geistSans.variable} ${geistMono.variable} h-full scroll-pt-17 antialiased 2xl:scroll-pt-22`}
       // El script de abajo agrega data-theme antes de que React hidrate.
+      // scroll-pt: al enfocar o saltar a un elemento, el navegador lo deja debajo del header fijo (65 px de alto; ×1.3 desde 2xl), con unos px de aire.
       suppressHydrationWarning
     >
       <head>
