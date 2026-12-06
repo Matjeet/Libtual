@@ -89,3 +89,7 @@ Las reglas del proyecto (estados de carga con skeleton, mobile-first, revisión 
 ## Despliegue
 
 Libtual se despliega en **Vercel**, y lo que llega a `main` se publica en [libtual.com](https://libtual.com). Las variables de entorno de producción se configuran en el panel de Vercel.
+
+## Licencia
+
+Todos los derechos reservados. El código se puede ver, pero no se puede copiar, modificar, distribuir ni usar en otros proyectos sin autorización. El proyecto no acepta contribuciones externas. Los detalles están en [LICENSE](LICENSE).
