@@ -53,6 +53,8 @@ async function fillValid(user: UserEvent) {
   await user.type(field.username(), "ana_23");
   await chooseCountry(user, "Colombia");
   await user.type(field.birthDate(), yearsAgo(30));
+  await user.click(screen.getByRole("checkbox", { name: /términos y condiciones/i }));
+  await user.click(screen.getByRole("checkbox", { name: /política de privacidad/i }));
 }
 
 beforeEach(() => {
@@ -73,6 +75,25 @@ describe("RegisterForm", () => {
     expect(submit()).toBeDisabled();
 
     await user.type(field.birthDate(), yearsAgo(30));
+    expect(submit()).toBeDisabled();
+
+    await user.click(screen.getByRole("checkbox", { name: /términos y condiciones/i }));
+    await user.click(screen.getByRole("checkbox", { name: /política de privacidad/i }));
+    expect(submit()).toBeEnabled();
+  });
+
+  test("el botón sigue deshabilitado hasta aceptar términos y privacidad", async () => {
+    const user = userEvent.setup();
+    render(<RegisterForm countries={COUNTRIES} />);
+    await user.type(field.email(), "ana@correo.com");
+    await user.type(field.password(), "Clave#2026");
+    await user.type(field.username(), "ana_23");
+    await chooseCountry(user, "Colombia");
+    await user.type(field.birthDate(), yearsAgo(30));
+    expect(submit()).toBeDisabled();
+    await user.click(screen.getByRole("checkbox", { name: /términos y condiciones/i }));
+    expect(submit()).toBeDisabled();
+    await user.click(screen.getByRole("checkbox", { name: /política de privacidad/i }));
     expect(submit()).toBeEnabled();
   });
 
@@ -92,6 +113,8 @@ describe("RegisterForm", () => {
     // Cambiar a una fecha válida lo habilita.
     await user.clear(field.birthDate());
     await user.type(field.birthDate(), yearsAgo(18));
+    await user.click(screen.getByRole("checkbox", { name: /términos y condiciones/i }));
+    await user.click(screen.getByRole("checkbox", { name: /política de privacidad/i }));
     expect(submit()).toBeEnabled();
   });
 
@@ -243,6 +266,8 @@ describe("RegisterForm", () => {
       username: "ana_23",
       country: "CO",
       birthDate: yearsAgo(30),
+      terms: "on",
+      privacy: "on",
     });
   });
 
