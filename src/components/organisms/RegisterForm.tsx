@@ -114,21 +114,24 @@ export function RegisterForm({ countries }: { countries: Country[] }) {
           aria-invalid={Boolean(errors.birthDate)} aria-describedby="birthDate-error" />
       </FormField>
 
-      <AcceptCheckbox id="terms" error={errors.terms} checked={values.terms === "on"}
-        onChange={(checked) => change("terms")(checked ? "on" : "")} onBlur={touch("terms")}>
-        Acepto los{" "}
-        <Link href="/terminos" target="_blank" rel="noopener noreferrer" className="inline-block py-3 -my-3 font-semibold underline underline-offset-4">
-          términos y condiciones
-        </Link>
-      </AcceptCheckbox>
-
-      <AcceptCheckbox id="privacy" error={errors.privacy} checked={values.privacy === "on"}
-        onChange={(checked) => change("privacy")(checked ? "on" : "")} onBlur={touch("privacy")}>
-        Acepto la{" "}
-        <Link href="/privacidad" target="_blank" rel="noopener noreferrer" className="inline-block py-3 -my-3 font-semibold underline underline-offset-4">
-          política de privacidad
-        </Link>
-      </AcceptCheckbox>
+      {/* Las dos casillas van juntas: sin separación extra entre ellas. */}
+      <div className="flex flex-col">
+        <AcceptCheckbox id="terms" error={errors.terms} checked={values.terms === "on"}
+          onChange={(checked) => change("terms")(checked ? "on" : "")} onBlur={touch("terms")}>
+          Acepto los{" "}
+          <Link href="/terminos" target="_blank" rel="noopener noreferrer" className="inline-block py-3 -my-3 font-semibold underline underline-offset-4">
+            términos y condiciones
+          </Link>
+        </AcceptCheckbox>
+  
+        <AcceptCheckbox id="privacy" error={errors.privacy} checked={values.privacy === "on"}
+          onChange={(checked) => change("privacy")(checked ? "on" : "")} onBlur={touch("privacy")}>
+          Acepto la{" "}
+          <Link href="/privacidad" target="_blank" rel="noopener noreferrer" className="inline-block py-3 -my-3 font-semibold underline underline-offset-4">
+            política de privacidad
+          </Link>
+        </AcceptCheckbox>
+      </div>
 
       {!pending && state.error && <p className="text-sm text-danger" role="alert">{state.error}</p>}
 
