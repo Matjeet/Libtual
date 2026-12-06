@@ -79,10 +79,10 @@ export function validateField(
       }
       return;
     case "terms":
-      if (value !== "on") return "Debes aceptar los términos y condiciones para crear tu cuenta.";
+      if (value !== "on") return "Acepta los términos y condiciones.";
       return;
     case "privacy":
-      if (value !== "on") return "Debes aceptar la política de privacidad para crear tu cuenta.";
+      if (value !== "on") return "Acepta la política de privacidad.";
       return;
   }
 }
