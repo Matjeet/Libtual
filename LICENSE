@@ -1,0 +1,37 @@
+Copyright (c) 2026 Mateo Velásquez Morales. Todos los derechos reservados.
+
+Libtual, incluidos su código fuente, diseño, ilustraciones, textos e imágenes, es
+propiedad de Mateo Velásquez Morales.
+
+Este repositorio es público solo para que su código se pueda ver. Verlo no otorga
+ninguna licencia ni ningún derecho sobre él.
+
+Sin autorización previa y por escrito del titular, no está permitido:
+
+- Copiar o reproducir el código, total o parcialmente, para usarlo.
+- Modificarlo o crear obras derivadas a partir de él.
+- Distribuirlo, publicarlo, sublicenciarlo o venderlo.
+- Usarlo en otros proyectos, productos o servicios, con o sin fines comerciales.
+- Desplegar o ejecutar copias de la aplicación.
+
+Lo anterior no limita lo que los Términos de servicio de GitHub permiten en los
+repositorios públicos (ver el código y hacer un fork dentro de GitHub), ni las
+excepciones que reconozca la ley, como la cita breve con mención de la fuente.
+
+CONTRIBUCIONES
+
+Este proyecto no acepta contribuciones externas. Las pull requests, los parches y
+cualquier otro aporte de código no se revisarán ni se incorporarán.
+
+COMPONENTES DE TERCEROS
+
+Los componentes de terceros incluidos en este repositorio conservan su propia
+licencia, por ejemplo las banderas de public/flags (licencia MIT, ver
+public/flags/LICENSE.txt). Las dependencias que se instalan con npm se rigen por
+sus propias licencias.
+
+LEY APLICABLE
+
+Esta licencia se rige por las leyes de la República de Colombia.
+
+Para pedir un permiso, escribe a contacto@libtual.com.
