@@ -2,9 +2,13 @@
 export const LEGAL_OWNER = "Mateo Velásquez Morales";
 export const LEGAL_EMAIL = "contacto@libtual.com";
 
-// Versión vigente de los términos: la fecha de su última actualización (se guarda al aceptarlos en el registro).
-export const TERMS_VERSION = "2026-12-05";
-export const PRIVACY_VERSION = "2026-12-05";
+// Versión vigente de cada documento: la misma que tiene is_current en terms_versions y privacy_versions de la base de
+// datos, que es la que el registro guarda como aceptada. Al cambiar un documento se suben las dos juntas.
+// La fecha (YYYY-MM-DD) es la de su última actualización, la que se muestra en la página.
+export const TERMS_VERSION = "1.0";
+export const TERMS_UPDATED = "2026-12-06";
+export const PRIVACY_VERSION = "1.0";
+export const PRIVACY_UPDATED = "2026-12-06";
 
 // Enlaces a los documentos legales: el pie de página (sin sesión) y el menú legal del header (con sesión).
 export const LEGAL_PAGES = [
