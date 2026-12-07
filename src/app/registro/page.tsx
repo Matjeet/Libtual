@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { GoogleButton } from "@/components/molecules/GoogleButton";
 import { RegisterForm } from "@/components/organisms/RegisterForm";
 import { RegisterFormSkeleton } from "@/components/organisms/RegisterFormSkeleton";
 import { AuthTemplate } from "@/components/templates/AuthTemplate";
@@ -22,6 +23,8 @@ export default function RegisterPage() {
       formSide="right"
       showSignIn
     >
+      {/* Los errores del ingreso con Google se muestran en /ingresar. */}
+      <GoogleButton />
       <Suspense fallback={<RegisterFormSkeleton />}>
         <RegisterSection />
       </Suspense>
