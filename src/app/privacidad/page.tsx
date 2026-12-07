@@ -31,11 +31,13 @@ export default function PrivacyPage() {
       <LegalSection title="2. Qué datos guardamos">
         <ul className="flex flex-col gap-2">
           <li>
-            <strong>Al registrarte:</strong> tu correo, tu contraseña, tu nombre de usuario, tu país y tu fecha de nacimiento. La contraseña se guarda
+            <strong>Al registrarte:</strong> tu correo, tu contraseña, tu nombre de usuario, tu país y tu fecha de nacimiento, y qué versión de
+            los términos y de esta política aceptaste y cuándo. La contraseña se guarda
             cifrada: nadie puede leerla, ni siquiera nosotros.
           </li>
           <li>
-            <strong>Para confirmar tu correo:</strong> un código de 6 dígitos que te enviamos al registrarte. Vence a los 15 minutos y se borra en cuanto
+            <strong>Para confirmar tu correo:</strong> un código de 6 dígitos que te enviamos al registrarte o si ingresas sin haberlo
+            confirmado. Vence a los 15 minutos y se borra en cuanto
             lo usas.
           </li>
           <li>
@@ -61,6 +63,7 @@ export default function PrivacyPage() {
           <li>Comprobar que eres mayor de edad según la ley de tu país.</li>
           <li>Guardar tu librería y mostrártela.</li>
           <li>Enviarte correos del servicio, como la confirmación del registro o los cambios a esta política.</li>
+          <li>Guardar la prueba de que aceptaste los términos y esta política.</li>
           <li>Proteger Libtual y evitar abusos.</li>
           <li>Cumplir lo que nos exija la ley.</li>
         </ul>
