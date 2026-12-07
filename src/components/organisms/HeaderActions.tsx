@@ -29,7 +29,14 @@ export async function HeaderActions({ showSignIn }: { showSignIn: boolean }) {
       {/* shortcut: sin perfil (error de lectura) no hay menú del perfil; mostrar un aviso si llega a pasar. */}
       {data && (
         <ProfileMenu
-          profile={{ email: data.email, username: data.username, countryCode: data.country_code, countryName: country?.name ?? data.country_code }}
+          profile={{
+            email: data.email,
+            username: data.username,
+            countryCode: data.country_code,
+            countryName: country?.name ?? data.country_code,
+            // "email" es la identidad de correo y contraseña; quien solo ingresó con Google tiene ["google"].
+            hasPassword: (auth.claims.app_metadata?.providers ?? ["email"]).includes("email"),
+          }}
         />
       )}
       <LegalMenu />

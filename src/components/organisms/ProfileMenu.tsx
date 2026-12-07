@@ -10,7 +10,8 @@ import { signOut } from "@/lib/auth";
 import { checkUsername, updateUsername } from "@/lib/profile";
 import { usernameError } from "@/lib/registration";
 
-export type Profile = { email: string; username: string; countryCode: string; countryName: string };
+// hasPassword: la cuenta tiene contraseña (registro con correo); si ingresó solo con Google, no.
+export type Profile = { email: string; username: string; countryCode: string; countryName: string; hasPassword: boolean };
 
 // Menú del perfil en el header: se abre sobre la página actual, sin navegar.
 export function ProfileMenu({ profile }: { profile: Profile }) {
@@ -196,7 +197,7 @@ export function ProfileMenu({ profile }: { profile: Profile }) {
                 {checking ? "Verificando..." : "Guardar"}
               </Button>
             )}
-            <DeleteAccount />
+            <DeleteAccount withPassword={profile.hasPassword} />
           </div>
         </div>
       )}
