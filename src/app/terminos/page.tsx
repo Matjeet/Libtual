@@ -42,7 +42,7 @@ export default function TermsPage() {
         <ul className="flex flex-col gap-2">
           <li>Cada cuenta es personal. Eres responsable de lo que se haga con ella y de mantener tu contraseña en secreto.</li>
           <li>Tu nombre de usuario no puede suplantar a otra persona ni ser ofensivo.</li>
-          <li>Si crees que alguien entró a tu cuenta sin permiso, cambia tu contraseña y escríbenos.</li>
+          <li>Si crees que alguien entró a tu cuenta sin permiso, escríbenos de inmediato.</li>
         </ul>
       </LegalSection>
 
