@@ -7,6 +7,17 @@ vi.mock("@/lib/supabase/server", () => ({
   createClient: async () => ({ auth: { signInWithPassword } }),
 }));
 
+// Perfil que encuentra el cliente admin al buscar por correo.
+const admin = vi.hoisted(() => ({ profile: null as { id: string } | null }));
+vi.mock("@/lib/supabase/admin", () => ({
+  createAdminClient: () => ({
+    from: () => ({ select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: admin.profile }) }) }) }),
+  }),
+}));
+
+const verification = vi.hoisted(() => ({ issueAndSendCode: vi.fn(), resendWait: vi.fn(), setPendingUser: vi.fn() }));
+vi.mock("@/lib/email-verification", () => verification);
+
 const redirect = vi.hoisted(() =>
   vi.fn((url: string) => {
     throw new Error(`NEXT_REDIRECT:${url}`);
@@ -24,6 +35,10 @@ function form(email: string, password: string) {
 beforeEach(() => {
   signInWithPassword.mockReset().mockResolvedValue({ data: { session: {} }, error: null });
   redirect.mockClear();
+  admin.profile = { id: "u1" };
+  verification.issueAndSendCode.mockReset().mockResolvedValue(true);
+  verification.resendWait.mockReset().mockResolvedValue(0);
+  verification.setPendingUser.mockReset();
 });
 
 describe("login (server action)", () => {
@@ -45,8 +60,21 @@ describe("login (server action)", () => {
     expect(redirect).not.toHaveBeenCalled();
   });
 
+  test("correo sin confirmar: envía un código nuevo y lleva a confirmarlo", async () => {
+    signInWithPassword.mockResolvedValue({ data: {}, error: { code: "email_not_confirmed", message: "x" } });
+    await expect(login({}, form("ana@correo.com", "Clave#2026"))).rejects.toThrow("NEXT_REDIRECT:/verificar-correo");
+    expect(verification.issueAndSendCode).toHaveBeenCalledWith(expect.anything(), "u1", "ana@correo.com");
+    expect(verification.setPendingUser).toHaveBeenCalledWith("u1");
+  });
+
+  test("correo sin confirmar con un código recién enviado: no envía otro", async () => {
+    signInWithPassword.mockResolvedValue({ data: {}, error: { code: "email_not_confirmed", message: "x" } });
+    verification.resendWait.mockResolvedValue(30);
+    await expect(login({}, form("ana@correo.com", "Clave#2026"))).rejects.toThrow("NEXT_REDIRECT:/verificar-correo");
+    expect(verification.issueAndSendCode).not.toHaveBeenCalled();
+  });
+
   test.each([
-    ["email_not_confirmed", "Confirma tu correo antes de ingresar."],
     ["over_request_rate_limit", "Demasiados intentos. Espera un momento y vuelve a intentarlo."],
     ["unexpected_failure", "No pudimos iniciar sesión. Intenta de nuevo."],
   ])("error %s", async (code, message) => {

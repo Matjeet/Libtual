@@ -64,10 +64,6 @@ export function RegisterForm({ countries }: { countries: Country[] }) {
     startTransition(() => formAction(formData));
   }
 
-  if (state.message) {
-    return <p className="rounded-lg bg-surface p-4 text-surface-foreground" role="status">{state.message}</p>;
-  }
-
   const errors = {
     email: errorFor("email"),
     // Dentro del campo, la lista de requisitos da el feedback en vivo; al salir, el error detalla lo que falta.
