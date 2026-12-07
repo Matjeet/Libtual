@@ -6,26 +6,25 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y l
 
 ## [Sin publicar]
 
+## [1.2.0] - 2026-12-07
+
 ### Agregado
 
 - Página de términos y condiciones (`/terminos`), con reglas sobre mensajes de odio, uso de bots y neutralidad política y religiosa.
 - Página de política de privacidad (`/privacidad`), según la Ley 1581 de 2012 de Colombia.
+- Los términos y la privacidad muestran su versión y la fecha de su última actualización.
 - El registro pide aceptar los términos y la política de privacidad, con un enlace a cada documento. Se guarda la versión aceptada de cada uno y la fecha.
-- Pie de página con enlaces a los términos y la privacidad, para visitantes sin sesión.
+- Pie de página para visitantes sin sesión, con el logo, el nombre, el copyright y los enlaces a los términos y la privacidad.
 - Con sesión iniciada, un ícono de información legal en el header, a la derecha del perfil, con los mismos enlaces.
-- Confirmación del correo al registrarse con correo y contraseña: Libtual envía un código de 6 dígitos (con Resend) que se escribe en `/verificar-correo`. Al confirmarlo se inicia la sesión. Si alguien ingresa sin haber confirmado, recibe un código nuevo.
+- Confirmación del correo al registrarse con correo y contraseña: Libtual envía un código de 6 dígitos que se escribe en `/verificar-correo`. Al confirmarlo se inicia la sesión. Si alguien ingresa sin haber confirmado, recibe un código nuevo.
 
 ### Cambiado
 
 - El header queda fijo arriba al hacer scroll.
-- El pie de página muestra el logo, el nombre y el símbolo de copyright a la izquierda, con opacidad.
-- Los términos y la privacidad muestran la versión registrada en la base de datos, además de la fecha de modificación.
-- La política de privacidad agrega a Resend como proveedor y el código de confirmación del correo.
 
 ### Corregido
 
 - Los días del calendario de fecha de nacimiento miden 44 px en celulares.
-- Los mensajes de error de términos y privacidad caben en una línea y no mueven el formulario.
 - En `/inicio`, el cuadro ovalado ya no se ve diminuto por la pizarra de filtros. La pizarra solo cuelga sobre los cuadros si el ovalado queda al menos tan ancho y tan alto como ella; si no hay espacio, va detrás de la bolsa.
 
 ## [1.1.0] - 2026-12-02
@@ -67,7 +66,8 @@ Primera versión pública.
 
 - Base del proyecto: portada con header, logo y botón.
 
-[Sin publicar]: https://github.com/Matjeet/Libtual/compare/v1.1.0...develop
+[Sin publicar]: https://github.com/Matjeet/Libtual/compare/v1.2.0...develop
+[1.2.0]: https://github.com/Matjeet/Libtual/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/Matjeet/Libtual/compare/v1.0.1...v1.1.0
 [1.0.1]: https://github.com/Matjeet/Libtual/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/Matjeet/Libtual/compare/v0.1.0...v1.0.0
