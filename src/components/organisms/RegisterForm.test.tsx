@@ -340,14 +340,4 @@ describe("RegisterForm", () => {
     await user.click(submit());
     expect(await screen.findByRole("alert")).toHaveTextContent("No pudimos crear tu cuenta. Intenta de nuevo.");
   });
-
-  test("si Supabase pide confirmar el correo, reemplaza el formulario por el aviso", async () => {
-    register.mockResolvedValue({ message: "Revisa tu correo para confirmar tu cuenta." });
-    const user = userEvent.setup();
-    render(<RegisterForm countries={COUNTRIES} />);
-    await fillValid(user);
-    await user.click(submit());
-    expect(await screen.findByRole("status")).toHaveTextContent("Revisa tu correo para confirmar tu cuenta.");
-    expect(screen.queryByRole("button", { name: "Crear cuenta" })).not.toBeInTheDocument();
-  });
 });

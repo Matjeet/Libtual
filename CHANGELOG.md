@@ -13,10 +13,14 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y l
 - El registro pide aceptar los términos y la política de privacidad, con un enlace a cada documento. Se guarda la versión aceptada de cada uno y la fecha.
 - Pie de página con enlaces a los términos y la privacidad, para visitantes sin sesión.
 - Con sesión iniciada, un ícono de información legal en el header, a la derecha del perfil, con los mismos enlaces.
+- Confirmación del correo al registrarse con correo y contraseña: Libtual envía un código de 6 dígitos (con Resend) que se escribe en `/verificar-correo`. Al confirmarlo se inicia la sesión. Si alguien ingresa sin haber confirmado, recibe un código nuevo.
 
 ### Cambiado
 
 - El header queda fijo arriba al hacer scroll.
+- El pie de página muestra el logo, el nombre y el símbolo de copyright a la izquierda, con opacidad.
+- Los términos y la privacidad muestran la versión registrada en la base de datos, además de la fecha de modificación.
+- La política de privacidad agrega a Resend como proveedor y el código de confirmación del correo.
 
 ### Corregido
 

@@ -41,8 +41,10 @@ npm run dev                  # http://localhost:3000
 |---|---|
 | `NEXT_PUBLIC_SUPABASE_URL` | URL del proyecto de Supabase. |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Clave pública (publishable) del proyecto. |
+| `SUPABASE_SECRET_KEY` | Clave secreta del proyecto. Solo la usa el servidor, para crear las cuentas y revisar los códigos de confirmación del correo. |
+| `EMAIL_API_KEY` | API key de [Resend](https://resend.com), el proveedor que envía los correos. |
 
-Las dos están en el panel de Supabase, en *Project Settings → API*. Nunca subas `.env` ni `.env.local` al repositorio.
+Las de Supabase están en el panel del proyecto, en *Project Settings → API Keys*. Para enviar correos, el dominio `libtual.com` debe estar verificado en Resend. Nunca subas `.env` ni `.env.local` al repositorio.
 
 El esquema de la base de datos no forma parte de este repositorio.
 
