@@ -50,15 +50,35 @@ const EMAIL_COLORS = {
   primaryForeground: "#faf3dd",
 };
 
-export function codeEmail(code: string) {
-  const c = EMAIL_COLORS;
-  return {
+// Para qué es el código: confirmar el correo al registrarse o eliminar la cuenta (quien ingresa con Google no tiene
+// contraseña para confirmarlo).
+export type CodePurpose = "verify" | "delete";
+
+const EMAIL_TEXTS: Record<CodePurpose, { subject: string; title: string; intro: string; ignore: string }> = {
+  verify: {
     subject: "Código de verificación - Libtual",
-    text: `Usa este código para terminar de crear tu cuenta en Libtual: ${code}
+    title: "Confirma tu correo",
+    intro: "Usa este código para terminar de crear tu cuenta:",
+    ignore: "Si no creaste una cuenta en Libtual, ignora este correo.",
+  },
+  delete: {
+    subject: "Código para eliminar tu cuenta - Libtual",
+    title: "Eliminar tu cuenta",
+    intro: "Usa este código para confirmar que quieres eliminar tu cuenta de Libtual:",
+    ignore: "Si no pediste eliminar tu cuenta, ignora este correo: tu cuenta sigue igual.",
+  },
+};
+
+export function codeEmail(code: string, purpose: CodePurpose = "verify") {
+  const c = EMAIL_COLORS;
+  const t = EMAIL_TEXTS[purpose];
+  return {
+    subject: t.subject,
+    text: `${t.intro} ${code}
 
 Vence en ${CODE_MINUTES} minutos.
 
-Si no creaste una cuenta en Libtual, ignora este correo.`,
+${t.ignore}`,
     // Tablas y estilos en línea: es lo que respetan todos los clientes de correo.
     html: `<!DOCTYPE html>
 <html lang="es">
@@ -67,7 +87,7 @@ Si no creaste una cuenta en Libtual, ignora este correo.`,
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light">
 <meta name="supported-color-schemes" content="light">
-<title>Código de verificación - Libtual</title>
+<title>${t.subject}</title>
 </head>
 <body style="margin:0;padding:0;background-color:${c.background};">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:${c.background};">
@@ -75,13 +95,13 @@ Si no creaste una cuenta en Libtual, ignora este correo.`,
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:480px;font-family:Arial,Helvetica,sans-serif;color:${c.ink};">
     <tr><td style="background-color:${c.header};border-bottom:2px solid ${c.accent};border-radius:16px 16px 0 0;padding:16px 24px;font-size:22px;font-weight:bold;color:${c.ink};">Libtual</td></tr>
     <tr><td style="background-color:${c.card};border-radius:0 0 16px 16px;padding:32px 24px;">
-      <h1 style="margin:0 0 12px;font-size:24px;line-height:32px;color:${c.ink};">Confirma tu correo</h1>
-      <p style="margin:0;font-size:16px;line-height:24px;color:${c.ink};">Usa este código para terminar de crear tu cuenta:</p>
+      <h1 style="margin:0 0 12px;font-size:24px;line-height:32px;color:${c.ink};">${t.title}</h1>
+      <p style="margin:0;font-size:16px;line-height:24px;color:${c.ink};">${t.intro}</p>
       <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:24px 0;">
         <tr><td style="background-color:${c.primary};border-radius:12px;padding:12px 24px;font-size:36px;line-height:44px;font-weight:bold;letter-spacing:8px;color:${c.primaryForeground};">${code}</td></tr>
       </table>
       <p style="margin:0 0 24px;font-size:16px;line-height:24px;color:${c.ink};">Vence en ${CODE_MINUTES} minutos.</p>
-      <p style="margin:0;padding-top:16px;border-top:1px solid ${c.accent};font-size:14px;line-height:20px;color:${c.ink};">Si no creaste una cuenta en Libtual, ignora este correo.</p>
+      <p style="margin:0;padding-top:16px;border-top:1px solid ${c.accent};font-size:14px;line-height:20px;color:${c.ink};">${t.ignore}</p>
     </td></tr>
   </table>
 </td></tr>
@@ -93,10 +113,10 @@ Si no creaste una cuenta en Libtual, ignora este correo.`,
 
 // Genera, guarda y envía un código. Devuelve si el correo salió. Si no salió, el código se borra: así no cuenta la
 // espera para pedir otro.
-export async function issueAndSendCode(admin: SupabaseClient, userId: string, email: string): Promise<boolean> {
+export async function issueAndSendCode(admin: SupabaseClient, userId: string, email: string, purpose?: CodePurpose): Promise<boolean> {
   const code = await issueCode(admin, userId);
   if (code === null) return false;
-  if (await sendEmail({ to: email, ...codeEmail(code) })) return true;
+  if (await sendEmail({ to: email, ...codeEmail(code, purpose) })) return true;
   await deleteCode(admin, userId);
   return false;
 }
