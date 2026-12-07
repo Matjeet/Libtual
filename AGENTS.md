@@ -29,6 +29,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 - Los inputs usan al menos 16 px de tamaño de letra, para que iOS no haga zoom al enfocarlos.
 - Los elementos flotantes (listas desplegables, calendarios, menús) deben caber en la pantalla en todos los anchos.
 - Habitación de `/inicio`: en pantallas pequeñas (donde se usa el carrusel) y en las bajas, **los cuadros tienen prioridad**. Ningún otro componente los tapa, los esconde ni los achica: lo que se agregue cerca de ellos se acomoda en el espacio que queda (por ejemplo, la pizarra va detrás de la bolsa y se pasa al frente con un clic).
+  - En ninguna resolución el cuadro ovalado es más pequeño que la pizarra colgada sobre él, ni en ancho ni en alto. Si no hay espacio para eso, la pizarra va detrás de la bolsa (ver `ovalBesideBoard` en `RoomScene`).
 
 ## Revisión de responsive con el agente `responsive-reviewer`
 
