@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { LEGAL_LINK, LegalEmail, LegalSection, LegalTemplate } from "@/components/templates/LegalTemplate";
-import { LEGAL_OWNER, TERMS_VERSION } from "@/lib/legal";
+import { LEGAL_OWNER, TERMS_UPDATED, TERMS_VERSION } from "@/lib/legal";
 import { pageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = pageMetadata({
@@ -12,7 +12,7 @@ export const metadata: Metadata = pageMetadata({
 
 export default function TermsPage() {
   return (
-    <LegalTemplate title="Términos y condiciones" version={TERMS_VERSION}>
+    <LegalTemplate title="Términos y condiciones" version={TERMS_VERSION} updated={TERMS_UPDATED}>
       <LegalSection title="1. Quién presta el servicio">
         <p>
           Libtual (libtual.com) es una librería virtual creada y administrada por {LEGAL_OWNER}, persona natural con domicilio en Colombia. En estos
@@ -133,7 +133,7 @@ export default function TermsPage() {
       <LegalSection title="14. Cambios a estos términos">
         <p>
           Podemos cambiar estos términos en cualquier momento, por ejemplo para agregar funciones, servicios o reglas nuevas. Cuando lo hagamos,
-          actualizaremos la fecha de arriba. Si el cambio es importante, te lo avisaremos antes de que entre en vigor y te pediremos que lo aceptes antes
+          actualizaremos la versión y la fecha de arriba. Si el cambio es importante, te lo avisaremos antes de que entre en vigor y te pediremos que lo aceptes antes
           de seguir usando Libtual.
         </p>
       </LegalSection>

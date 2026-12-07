@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { LEGAL_LINK, LegalEmail, LegalSection, LegalTemplate } from "@/components/templates/LegalTemplate";
-import { LEGAL_OWNER, PRIVACY_VERSION } from "@/lib/legal";
+import { LEGAL_OWNER, PRIVACY_UPDATED, PRIVACY_VERSION } from "@/lib/legal";
 import { pageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = pageMetadata({
@@ -13,7 +13,7 @@ export const metadata: Metadata = pageMetadata({
 // Política de tratamiento de datos personales según la Ley 1581 de 2012 de Colombia y su decreto reglamentario.
 export default function PrivacyPage() {
   return (
-    <LegalTemplate title="Política de privacidad" version={PRIVACY_VERSION}>
+    <LegalTemplate title="Política de privacidad" version={PRIVACY_VERSION} updated={PRIVACY_UPDATED}>
       <LegalSection title="1. Responsable de tus datos">
         <p>
           El responsable del tratamiento de tus datos personales es {LEGAL_OWNER}, persona natural con domicilio en Colombia, creador y administrador de
@@ -137,7 +137,7 @@ export default function PrivacyPage() {
       <LegalSection title="11. Cambios a esta política">
         <p>
           Podemos cambiar esta política en cualquier momento, por ejemplo si agregamos un proveedor nuevo, un servicio adicional o publicidad dentro de
-          Libtual. Cuando lo hagamos, actualizaremos la fecha de arriba. Si el cambio es importante, te lo avisaremos antes de que entre en vigor y, si
+          Libtual. Cuando lo hagamos, actualizaremos la versión y la fecha de arriba. Si el cambio es importante, te lo avisaremos antes de que entre en vigor y, si
           necesitamos tu autorización para un tratamiento nuevo, te pediremos que la aceptes antes de seguir usando Libtual.
         </p>
       </LegalSection>
