@@ -8,6 +8,8 @@ import { RegisterForm } from "./RegisterForm";
 // La server action se reemplaza: aquí solo se prueba el comportamiento del formulario.
 const register = vi.hoisted(() => vi.fn<(prev: RegisterState, formData: FormData) => Promise<RegisterState>>());
 vi.mock("@/app/registro/actions", () => ({ register }));
+const completeProfile = vi.hoisted(() => vi.fn<(prev: RegisterState, formData: FormData) => Promise<RegisterState>>());
+vi.mock("@/app/completar-perfil/actions", () => ({ completeProfile }));
 
 const COUNTRIES: Country[] = [
   { code: "CO", name: "Colombia", adultAge: 18 },
@@ -60,6 +62,35 @@ async function fillValid(user: UserEvent) {
 beforeEach(() => {
   register.mockReset();
   register.mockResolvedValue({});
+  completeProfile.mockReset().mockResolvedValue({});
+});
+
+describe("RegisterForm al completar el perfil (ingreso con Google)", () => {
+  test("no pide correo ni contraseña y envía el resto a completeProfile", async () => {
+    const user = userEvent.setup();
+    render(<RegisterForm countries={COUNTRIES} completeProfile />);
+    expect(screen.queryByLabelText("Correo electrónico")).not.toBeInTheDocument();
+    expect(screen.queryByLabelText("Contraseña")).not.toBeInTheDocument();
+
+    const save = screen.getByRole("button", { name: "Guardar y entrar" });
+    expect(save).toBeDisabled();
+    await user.type(field.username(), "ana_23");
+    await chooseCountry(user, "Colombia");
+    await user.type(field.birthDate(), yearsAgo(30));
+    await user.click(screen.getByRole("checkbox", { name: /términos y condiciones/i }));
+    await user.click(screen.getByRole("checkbox", { name: /política de privacidad/i }));
+    expect(save).toBeEnabled();
+
+    await user.click(save);
+    expect(register).not.toHaveBeenCalled();
+    expect(Object.fromEntries(completeProfile.mock.calls[0][1])).toEqual({
+      username: "ana_23",
+      country: "CO",
+      birthDate: yearsAgo(30),
+      terms: "on",
+      privacy: "on",
+    });
+  });
 });
 
 describe("RegisterForm", () => {
