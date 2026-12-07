@@ -11,6 +11,8 @@ const valid: RegisterValues = {
   username: "ana_23",
   country: "CO",
   birthDate: "2000-01-15",
+  terms: "on",
+  privacy: "on",
 };
 
 const passed = (password: string) => PASSWORD_RULES.filter((r) => r.test(password)).map((r) => r.id);
@@ -20,8 +22,14 @@ test("valores válidos no tienen errores", () => {
 });
 
 test("todos los campos son obligatorios", () => {
-  const empty = { email: "", password: "", username: "", country: "", birthDate: "" };
-  assert.deepEqual(Object.keys(validateAll(empty, { today: TODAY })).sort(), ["birthDate", "country", "email", "password", "username"]);
+  const empty = { email: "", password: "", username: "", country: "", birthDate: "", terms: "", privacy: "" };
+  assert.deepEqual(Object.keys(validateAll(empty, { today: TODAY })).sort(), ["birthDate", "country", "email", "password", "privacy", "terms", "username"]);
+});
+
+test("hay que aceptar términos y privacidad", () => {
+  assert.match(validateField("terms", { ...valid, terms: "" }, { country: colombia, today: TODAY })!, /términos y condiciones/);
+  assert.match(validateField("privacy", { ...valid, privacy: "" }, { country: colombia, today: TODAY })!, /política de privacidad/);
+  assert.equal(validateField("terms", valid, { country: colombia, today: TODAY }), undefined);
 });
 
 test("reglas de contraseña", () => {

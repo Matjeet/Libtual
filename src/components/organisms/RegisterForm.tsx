@@ -1,9 +1,11 @@
 "use client";
 
+import Link from "next/link";
 import { startTransition, useActionState, useEffect, useRef, useState, type FormEvent } from "react";
 import { register, type RegisterState } from "@/app/registro/actions";
 import { Button } from "@/components/atoms/Button";
 import { Input } from "@/components/atoms/Input";
+import { AcceptCheckbox } from "@/components/molecules/AcceptCheckbox";
 import { CountrySelect } from "@/components/molecules/CountrySelect";
 import { DateField } from "@/components/molecules/DateField";
 import { FormField } from "@/components/molecules/FormField";
@@ -12,8 +14,8 @@ import { validateAll, validateField, type Country, type RegisterField, type Regi
 
 type Flags = Partial<Record<RegisterField, boolean>>;
 
-const EMPTY: RegisterValues = { email: "", password: "", username: "", country: "", birthDate: "" };
-const ALL_TOUCHED: Flags = { email: true, password: true, username: true, country: true, birthDate: true };
+const EMPTY: RegisterValues = { email: "", password: "", username: "", country: "", birthDate: "", terms: "", privacy: "" };
+const ALL_TOUCHED: Flags = { email: true, password: true, username: true, country: true, birthDate: true, terms: true, privacy: true };
 const TEXT_FIELDS = ["email", "password", "username", "birthDate"] as const;
 
 export function RegisterForm({ countries }: { countries: Country[] }) {
@@ -62,10 +64,6 @@ export function RegisterForm({ countries }: { countries: Country[] }) {
     startTransition(() => formAction(formData));
   }
 
-  if (state.message) {
-    return <p className="rounded-lg bg-surface p-4 text-surface-foreground" role="status">{state.message}</p>;
-  }
-
   const errors = {
     email: errorFor("email"),
     // Dentro del campo, la lista de requisitos da el feedback en vivo; al salir, el error detalla lo que falta.
@@ -73,6 +71,8 @@ export function RegisterForm({ countries }: { countries: Country[] }) {
     username: errorFor("username"),
     country: errorFor("country"),
     birthDate: errorFor("birthDate"),
+    terms: errorFor("terms"),
+    privacy: errorFor("privacy"),
   };
 
   return (
@@ -109,6 +109,25 @@ export function RegisterForm({ countries }: { countries: Country[] }) {
           value={values.birthDate} onChange={change("birthDate")} onBlur={touch("birthDate")}
           aria-invalid={Boolean(errors.birthDate)} aria-describedby="birthDate-error" />
       </FormField>
+
+      {/* Las dos casillas van juntas: sin separación extra entre ellas. */}
+      <div className="flex flex-col">
+        <AcceptCheckbox id="terms" error={errors.terms} checked={values.terms === "on"}
+          onChange={(checked) => change("terms")(checked ? "on" : "")} onBlur={touch("terms")}>
+          Acepto los{" "}
+          <Link href="/terminos" target="_blank" rel="noopener noreferrer" className="inline-block py-3 -my-3 font-semibold underline underline-offset-4">
+            términos y condiciones
+          </Link>
+        </AcceptCheckbox>
+  
+        <AcceptCheckbox id="privacy" error={errors.privacy} checked={values.privacy === "on"}
+          onChange={(checked) => change("privacy")(checked ? "on" : "")} onBlur={touch("privacy")}>
+          Acepto la{" "}
+          <Link href="/privacidad" target="_blank" rel="noopener noreferrer" className="inline-block py-3 -my-3 font-semibold underline underline-offset-4">
+            política de privacidad
+          </Link>
+        </AcceptCheckbox>
+      </div>
 
       {!pending && state.error && <p className="text-sm text-danger" role="alert">{state.error}</p>}
 

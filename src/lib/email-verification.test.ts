@@ -1,0 +1,161 @@
+// @vitest-environment node
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { beforeEach, describe, expect, test, vi } from "vitest";
+import { checkCode, generateCode, issueAndSendCode, issueCode, resendWait } from "./email-verification";
+
+const sendEmail = vi.hoisted(() => vi.fn());
+vi.mock("@/lib/email", () => ({ sendEmail }));
+// Números que devolverá randomInt antes de volver a los aleatorios (para forzar una colisión).
+const nextRandom = vi.hoisted(() => [] as number[]);
+vi.mock("node:crypto", async (importOriginal) => {
+  const crypto = await importOriginal<typeof import("node:crypto")>();
+  return { ...crypto, randomInt: (min: number, max: number) => nextRandom.shift() ?? crypto.randomInt(min, max) };
+});
+vi.mock("next/headers", () => ({ cookies: async () => ({ get: () => undefined, set: () => {}, delete: () => {} }) }));
+
+type Row = { user_id: string; code: string; attempts: number; created_at: string; expires_at: string };
+
+// Tabla email_otps en memoria, con la restricción unique del código.
+function fakeAdmin(rows: Row[] = []) {
+  const table = {
+    rows,
+    select: () => ({
+      eq: (column: keyof Row, value: string) => ({
+        maybeSingle: async () => ({ data: rows.find((row) => row[column] === value) ?? null, error: null }),
+      }),
+    }),
+    upsert: async (row: Row) => {
+      if (rows.some((other) => other.code === row.code && other.user_id !== row.user_id)) return { error: { code: "23505" } };
+      const index = rows.findIndex((other) => other.user_id === row.user_id);
+      if (index >= 0) rows[index] = row;
+      else rows.push(row);
+      return { error: null };
+    },
+    update: (patch: Partial<Row>) => ({
+      eq: async (_column: string, userId: string) => {
+        rows.filter((row) => row.user_id === userId).forEach((row) => Object.assign(row, patch));
+        return { error: null };
+      },
+    }),
+    delete: () => ({
+      eq: async (_column: string, userId: string) => {
+        rows.splice(0, rows.length, ...rows.filter((row) => row.user_id !== userId));
+        return { error: null };
+      },
+    }),
+  };
+  return { table, admin: { from: () => table } as unknown as SupabaseClient };
+}
+
+const NOW = new Date("2026-12-06T12:00:00Z");
+const row = (overrides: Partial<Row> = {}): Row => ({
+  user_id: "u1",
+  code: "123456",
+  attempts: 0,
+  created_at: NOW.toISOString(),
+  expires_at: new Date(NOW.getTime() + 15 * 60_000).toISOString(),
+  ...overrides,
+});
+
+beforeEach(() => {
+  sendEmail.mockReset().mockResolvedValue(true);
+  nextRandom.length = 0;
+});
+
+describe("generateCode", () => {
+  test("siempre son 6 dígitos, con ceros a la izquierda", () => {
+    for (let i = 0; i < 200; i++) expect(generateCode()).toMatch(/^\d{6}$/);
+  });
+});
+
+describe("issueCode", () => {
+  test("completa con ceros a la izquierda", async () => {
+    nextRandom.push(42);
+    expect(await issueCode(fakeAdmin().admin, "u1", NOW)).toBe("000042");
+  });
+
+  test("guarda un código de 6 dígitos que vence en 15 minutos", async () => {
+    const { admin, table } = fakeAdmin();
+    const code = await issueCode(admin, "u1", NOW);
+    expect(code).toMatch(/^\d{6}$/);
+    expect(table.rows).toEqual([row({ code: code! })]);
+  });
+
+  test("si el código ya existe en la tabla, genera otro antes de guardarlo", async () => {
+    const { admin, table } = fakeAdmin([row({ user_id: "otro", code: "111111" })]);
+    nextRandom.push(111111, 222222);
+
+    const code = await issueCode(admin, "u1", NOW);
+    expect(code).toBe("222222");
+    expect(table.rows.map((r) => r.code).sort()).toEqual(["111111", "222222"]);
+  });
+
+  test("reemplaza el código anterior del mismo usuario", async () => {
+    const { admin, table } = fakeAdmin([row({ code: "999999", attempts: 3 })]);
+    const code = await issueCode(admin, "u1", NOW);
+    expect(table.rows).toEqual([row({ code: code! })]);
+  });
+});
+
+describe("issueAndSendCode", () => {
+  test("envía el código al correo", async () => {
+    const { admin, table } = fakeAdmin();
+    expect(await issueAndSendCode(admin, "u1", "ana@correo.com")).toBe(true);
+    const [{ code }] = table.rows;
+    expect(sendEmail).toHaveBeenCalledWith(
+      expect.objectContaining({ to: "ana@correo.com", subject: "Código de verificación - Libtual", text: expect.stringContaining(code) }),
+    );
+    expect(sendEmail.mock.calls[0][0].html).toContain(code);
+  });
+
+  test("si el correo no sale, borra el código para poder pedir otro de inmediato", async () => {
+    sendEmail.mockResolvedValue(false);
+    const { admin, table } = fakeAdmin();
+    expect(await issueAndSendCode(admin, "u1", "ana@correo.com")).toBe(false);
+    expect(table.rows).toEqual([]);
+  });
+});
+
+describe("checkCode", () => {
+  test("código correcto y vigente", async () => {
+    const { admin, table } = fakeAdmin([row()]);
+    expect(await checkCode(admin, "u1", "123456", NOW)).toBe("ok");
+    // La fila se borra después de confirmar el correo, no aquí.
+    expect(table.rows).toHaveLength(1);
+  });
+
+  test("código incorrecto: suma un intento", async () => {
+    const { admin, table } = fakeAdmin([row()]);
+    expect(await checkCode(admin, "u1", "000000", NOW)).toBe("wrong");
+    expect(table.rows[0].attempts).toBe(1);
+  });
+
+  test("el quinto intento fallido bloquea el código, aunque después se escriba el correcto", async () => {
+    const { admin } = fakeAdmin([row({ attempts: 4 })]);
+    expect(await checkCode(admin, "u1", "000000", NOW)).toBe("locked");
+    expect(await checkCode(admin, "u1", "123456", NOW)).toBe("locked");
+  });
+
+  test("código vencido", async () => {
+    const { admin } = fakeAdmin([row({ expires_at: NOW.toISOString() })]);
+    expect(await checkCode(admin, "u1", "123456", NOW)).toBe("expired");
+  });
+
+  test("sin código guardado", async () => {
+    const { admin } = fakeAdmin();
+    expect(await checkCode(admin, "u1", "123456", NOW)).toBe("missing");
+  });
+});
+
+describe("resendWait", () => {
+  test("espera 60 segundos desde el último código", async () => {
+    const { admin } = fakeAdmin([row()]);
+    expect(await resendWait(admin, "u1", new Date(NOW.getTime() + 20_000))).toBe(40);
+    expect(await resendWait(admin, "u1", new Date(NOW.getTime() + 60_000))).toBe(0);
+  });
+
+  test("sin código no hay que esperar", async () => {
+    const { admin } = fakeAdmin();
+    expect(await resendWait(admin, "u1", NOW)).toBe(0);
+  });
+});

@@ -37,9 +37,9 @@ const BOOKSHELF = 1;
 // Distancia mínima (px) del gesto para cambiar de panel; menos que esto es un toque o un temblor.
 const SWIPE = 40;
 const WIDE = "(min-width: 80rem)";
-// Desde xl y con alto de sobra (la columna de la bolsa mide al menos ~44rem) la pizarra cuelga arriba, sobre los cuadros.
-// Si no, va detrás de la bolsa: los cuadros tienen prioridad y nada los tapa ni los achica (ver AGENTS.md).
-const ROOMY = "(min-width: 80rem) and (min-height: 55rem)";
+// Alto / ancho del cuadro ovalado (viewBox 120 × 150) y de la bolsa (viewBox 200 × 180).
+const OVAL_RATIO = 150 / 120;
+const BAG_RATIO = 180 / 200;
 const FRAME_NAME = Object.fromEntries(PAINTING_FRAMES.map(({ shape, name }) => [shape, name.toLowerCase()])) as Record<FrameShape, string>;
 
 const subscribeTo = (media: string) => (onChange: () => void) => {
@@ -49,7 +49,33 @@ const subscribeTo = (media: string) => (onChange: () => void) => {
 };
 // Desde xl se ven los tres paneles a la vez; por debajo, solo el del carrusel.
 const subscribeWide = subscribeTo(WIDE);
-const subscribeRoomy = subscribeTo(ROOMY);
+
+// Desde xl la pizarra cuelga sobre los cuadros de la bolsa solo si, así, el cuadro ovalado mide al menos lo mismo que
+// la pizarra en ancho y en alto, y el vertical de abajo al menos el alto del ovalado. Si no cabe, va detrás de la bolsa:
+// los cuadros tienen prioridad (ver AGENTS.md). Devuelve el alto mínimo del ovalado (px) con la pizarra colgada, o null.
+// columnWidth/columnHeight: la columna de la bolsa. ovalWidth: el ancho de la caja del ovalado (la pizarra colgada no
+// pasa de ese ancho). boardHeight: el alto de la pizarra con todo su contenido. chrome: márgenes y separación de los cuadros.
+export function ovalBesideBoard({
+  columnWidth,
+  columnHeight,
+  ovalWidth,
+  boardHeight,
+  chrome,
+}: {
+  columnWidth: number;
+  columnHeight: number;
+  ovalWidth: number;
+  boardHeight: number;
+  chrome: number;
+}): number | null {
+  const boardWidth = Math.min(columnWidth, ovalWidth);
+  // Tan ancho como la pizarra (su alto según la proporción del óvalo) y tan alto como ella.
+  const ovalHeight = Math.max(boardWidth * OVAL_RATIO, boardHeight);
+  // El óvalo no puede ser tan alto sin pasarse del ancho de su caja.
+  if (ovalHeight > ovalWidth * OVAL_RATIO) return null;
+  const bag = columnWidth * BAG_RATIO;
+  return boardHeight + 2 * ovalHeight + chrome + bag <= columnHeight ? ovalHeight : null;
+}
 
 // Al pasar el mouse la bolsa se comprime un poco desde la base (que está en el suelo) y se queda así mientras dure el hover.
 const BAG_HOVER = "origin-bottom transition-transform duration-300 ease-out hover:scale-x-[1.04] hover:scale-y-[0.9] motion-reduce:transition-none";
@@ -60,8 +86,8 @@ const PULLED = { board: "translate(-14%, -10%) rotate(-4deg)", bag: "translate(1
 const NUDGED = { board: "translateX(-6%)", bag: "translateX(6%)" };
 
 // Un cuadro de la pared y su tamaño: "width" multiplica su ancho respecto a la columna y "grow" es su parte del alto
-// disponible frente al otro cuadro.
-type Painting = { shape: FrameShape; width: number; grow: number };
+// disponible frente al otro cuadro. "minHeight" (px): alto que no se le puede quitar.
+type Painting = { shape: FrameShape; width: number; grow: number; minHeight?: number };
 
 // Dos cuadros colgados uno encima del otro, en el espacio libre sobre la bolsa o la mesa. Su SVG se escala sin
 // deformarse (proporción fija), centrado en su caja. Cada uno puede ser más ancho que la columna según su "width",
@@ -87,13 +113,14 @@ function Paintings({
     <div
       className={`flex min-h-0 w-full max-w-60 flex-1 flex-col items-center justify-center gap-4 py-4 xl:w-(--side-free) xl:max-w-none xl:gap-6 [@container(max-height:20rem)]:hidden ${side === "left" ? "xl:self-end xl:pr-2.5" : "xl:self-start xl:pl-2.5"}`}
     >
-      {frames.map(({ shape, width, grow }) => (
+      {frames.map(({ shape, width, grow, minHeight }) => (
         <button
           key={shape}
           type="button"
+          data-shape={shape}
           aria-label={`Elegir la imagen del ${FRAME_NAME[shape]}`}
           onClick={() => onChoose(shape)}
-          style={{ "--width": width, "--grow": grow } as CSSProperties}
+          style={{ "--width": width, "--grow": grow, minHeight } as CSSProperties}
           className="pointer-events-none relative min-h-0 w-[min(calc(100%*var(--width)),100cqw)] max-w-none flex-(--grow) rounded-lg xl:w-[min(calc(var(--side-col)*var(--width)),calc(var(--side-free)-0.625rem))] [&_svg_*]:pointer-events-auto [&_svg_*]:cursor-pointer after:pointer-events-auto after:absolute after:left-1/2 after:top-1/2 after:size-11 after:-translate-x-1/2 after:-translate-y-1/2 after:cursor-pointer"
         >
           <PaintingFrame shape={shape} imageUrl={images[shape]} className="size-full" />
@@ -104,8 +131,9 @@ function Paintings({
 }
 
 // La habitación de la página de inicio: bolsa | estantería | mesa, con dos cuadros sobre la bolsa y dos sobre la mesa.
-// La pizarra con el orden y el filtro por género de la estantería cuelga sobre los cuadros de la bolsa si hay alto de sobra
-// (ROOMY); si no, va detrás de la bolsa, asomando por la izquierda: un clic en la que está atrás la pasa al frente.
+// La pizarra con el orden y el filtro por género de la estantería cuelga sobre los cuadros de la bolsa si cabe sin que el
+// ovalado quede más chico que ella (ovalBesideBoard); si no, va detrás de la bolsa, asomando por la izquierda: un clic en
+// la que está atrás la pasa al frente.
 // - Desde xl hay espacio a los lados: la bolsa y la mesa van junto a la estantería, apoyadas en el borde de abajo,
 //   y sus columnas ocupan todo el alto para colgar los cuadros encima.
 // - Por debajo de xl es un carrusel como el de fotos: se ve un panel a la vez y un gesto (dedo o arrastre con el mouse)
@@ -130,7 +158,10 @@ export function RoomScene({ children, paintings = {}, genres = [] }: { children:
   // El último gesto fue un deslizamiento: el clic que lo sigue no debe abrir el mercado ni sacar un libro.
   const swiped = useRef(false);
   const wide = useSyncExternalStore(subscribeWide, () => window.matchMedia(WIDE).matches, () => false);
-  const roomy = useSyncExternalStore(subscribeRoomy, () => window.matchMedia(ROOMY).matches, () => false);
+  const leftRef = useRef<HTMLDivElement>(null);
+  // Alto mínimo del ovalado con la pizarra colgada sobre los cuadros; null: la pizarra va detrás de la bolsa.
+  const [ovalMin, setOvalMin] = useState<number | null>(null);
+  const roomy = wide && ovalMin !== null;
   // Cuál va adelante cuando la pizarra está detrás de la bolsa.
   const [front, setFront] = useState<"bag" | "board">("bag");
   // El bote de basura sale mientras se arrastra un libro: junto a la mesa desde xl; sobre la estantería en el carrusel.
@@ -164,6 +195,36 @@ export function RoomScene({ children, paintings = {}, genres = [] }: { children:
   const board = { sort, onSortChange: setSort, genre, onGenreChange: setGenre, genres };
 
   const go = (next: number) => setIndex(Math.max(0, Math.min(PANELS.length - 1, next)));
+
+  // Mide si la pizarra cabe colgada (ver ovalBesideBoard). Se repite al cambiar el tamaño de la columna, de la caja del
+  // ovalado o del contenido de la pizarra (fuentes, tipo de puntero) y al cambiar de modo, porque la pizarra es otro elemento.
+  useLayoutEffect(() => {
+    if (!wide) return;
+    const column = leftRef.current!;
+    const board = boardRef.current!;
+    // Lo de adentro de la pizarra (el último hijo; el primero es el filtro SVG): detrás de la bolsa se desplaza, así que
+    // su alto completo es scrollHeight.
+    const inner = board.lastElementChild as HTMLElement;
+    const oval = column.querySelector<HTMLElement>('[data-shape="oval"]')!;
+    const measure = () => {
+      const paintings = getComputedStyle(oval.parentElement!);
+      setOvalMin(
+        ovalBesideBoard({
+          columnWidth: column.clientWidth,
+          columnHeight: column.clientHeight,
+          ovalWidth: oval.offsetWidth,
+          boardHeight: board.offsetHeight - inner.clientHeight + inner.scrollHeight,
+          chrome: parseFloat(paintings.paddingTop) + parseFloat(paintings.paddingBottom) + parseFloat(paintings.rowGap),
+        }),
+      );
+    };
+    // Una vez antes de pintar (así no se ve un cuadro con la pizarra en el lugar equivocado) y luego en cada cambio.
+    measure();
+    const observer = new ResizeObserver(measure);
+    // La caja del ovalado puede cambiar sin que cambie la columna (por ejemplo, al aparecer los cuadros).
+    for (const element of [column, oval, ...inner.children]) observer.observe(element);
+    return () => observer.disconnect();
+  }, [wide, roomy]);
 
   // Al bajar de xl vuelve a mostrar la estantería.
   useLayoutEffect(() => {
@@ -224,13 +285,21 @@ export function RoomScene({ children, paintings = {}, genres = [] }: { children:
           className="relative flex min-h-0 w-full flex-1 touch-pan-y xl:mx-auto xl:max-w-[80%] min-[91.25rem]:max-w-none gap-8 select-none transition-transform duration-300 ease-out translate-x-[calc(var(--slide)*-1*(100%+2rem))] motion-reduce:transition-none xl:translate-x-0 xl:gap-0 xl:transition-none"
         >
           <div
+            ref={leftRef}
             inert={!wide && index !== 0}
             className={`flex w-full shrink-0 flex-col items-center justify-end [container-type:size] xl:absolute xl:inset-y-0 xl:right-full xl:mr-(--side-gap) ${SIDE_WIDTH}`}
           >
-            {roomy && <ShelfChalkboard {...board} className="w-full shrink-0" />}
+            {/* Colgada: no más ancha que la caja del ovalado (la misma cuenta que su ancho en Paintings). */}
+            {roomy && (
+              <ShelfChalkboard
+                {...board}
+                ref={boardRef}
+                className="w-[min(100%,calc(var(--side-col)*1.1),calc(var(--side-free)-0.625rem))] shrink-0"
+              />
+            )}
             <Paintings
               frames={[
-                { shape: "oval", width: 1.1, grow: 1.1 },
+                { shape: "oval", width: 1.1, grow: 1.1, minHeight: roomy ? ovalMin : undefined },
                 { shape: "portrait", width: 1.9, grow: 3 },
               ]}
               side="left"

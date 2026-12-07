@@ -1,12 +1,13 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { issueAndSendCode, setPendingUser } from "@/lib/email-verification";
 import { validateAll, type Country, type RegisterField, type RegisterValues } from "@/lib/registration";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
 export type RegisterState = {
   error?: string;
-  message?: string;
   fieldErrors?: Partial<Record<RegisterField, string>>;
 };
 
@@ -18,6 +19,8 @@ export async function register(_prev: RegisterState, formData: FormData): Promis
     username: read("username").trim(),
     country: read("country"),
     birthDate: read("birthDate"),
+    terms: read("terms"),
+    privacy: read("privacy"),
   };
 
   const supabase = await createClient();
@@ -35,10 +38,20 @@ export async function register(_prev: RegisterState, formData: FormData): Promis
   if (rpcError) return { error: "No pudimos crear tu cuenta. Intenta de nuevo." };
   if (!available) return { fieldErrors: { username: "Ese nombre de usuario ya está en uso. Prueba con otro." } };
 
-  const { data, error } = await supabase.auth.signUp({
+  // Se crea con la API de administración y sin confirmar: así Supabase no envía su propio correo y la cuenta queda
+  // pendiente hasta que el usuario escriba el código que le enviamos nosotros.
+  const admin = createAdminClient();
+  const { data, error } = await admin.auth.admin.createUser({
     email: values.email,
     password: values.password,
-    options: { data: { username: values.username, country: values.country, birth_date: values.birthDate } },
+    email_confirm: false,
+    user_metadata: {
+      username: values.username,
+      country: values.country,
+      birth_date: values.birthDate,
+      terms_accepted: values.terms === "on",
+      privacy_accepted: values.privacy === "on",
+    },
   });
 
   if (error) {
@@ -51,8 +64,8 @@ export async function register(_prev: RegisterState, formData: FormData): Promis
     return { error: "No pudimos crear tu cuenta. Intenta de nuevo." };
   }
 
-  // Sin sesión significa que Supabase exige confirmar el correo antes de iniciar sesión.
-  if (!data.session) return { message: "Revisa tu correo para confirmar tu cuenta." };
-
-  redirect("/inicio");
+  // Si el correo no sale, en la página de verificación se puede pedir otro.
+  await issueAndSendCode(admin, data.user.id, values.email);
+  await setPendingUser(data.user.id);
+  redirect("/verificar-correo");
 }
