@@ -21,6 +21,12 @@ describe("Footer", () => {
     expect(screen.getByRole("link", { name: "Política de privacidad" })).toHaveAttribute("href", "/privacidad");
   });
 
+  test("muestra la marca con el aviso de derechos reservados", async () => {
+    render(await Footer());
+    expect(screen.getByText("Libtual")).toBeInTheDocument();
+    expect(screen.getByText("Todos los derechos reservados")).toBeInTheDocument();
+  });
+
   test("con sesión no se muestra", async () => {
     db.userId = "user-1";
     expect(await Footer()).toBeNull();
