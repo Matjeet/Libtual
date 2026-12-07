@@ -26,6 +26,7 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y l
 
 - Los días del calendario de fecha de nacimiento miden 44 px en celulares.
 - Los mensajes de error de términos y privacidad caben en una línea y no mueven el formulario.
+- En `/inicio`, el cuadro ovalado ya no se ve diminuto por la pizarra de filtros. La pizarra solo cuelga sobre los cuadros si el ovalado queda al menos tan ancho y tan alto como ella; si no hay espacio, va detrás de la bolsa.
 
 ## [1.1.0] - 2026-12-02
 
