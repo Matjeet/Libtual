@@ -9,7 +9,7 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y l
 ### Agregado
 
 - Ingreso y registro con Google ("Continuar con Google" en `/ingresar` y `/registro`). La primera vez se completa el perfil en `/completar-perfil` (nombre de usuario, país, fecha de nacimiento y los dos checks) antes de entrar a la app.
-- Quien ingresó con Google confirma la eliminación de su cuenta con un código de 6 dígitos que le llega al correo, porque no tiene contraseña.
+- Quien ingresó con Google confirma la eliminación de su cuenta con un código de 6 dígitos que le llega al correo, porque no tiene contraseña. El modal muestra cuánto falta para que venza el código, igual que `/verificar-correo`.
 
 ### Cambiado
 
