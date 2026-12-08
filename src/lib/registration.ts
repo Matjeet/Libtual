@@ -26,6 +26,12 @@ export function emailError(value: string): string | undefined {
   if (!EMAIL.test(value)) return "El correo no es válido. Debe tener el formato nombre@dominio.com.";
 }
 
+// La confirmación de la contraseña nueva (al recuperarla).
+export function confirmPasswordError(password: string, confirm: string): string | undefined {
+  if (!confirm) return "Confirma tu contraseña.";
+  if (confirm !== password) return "Las contraseñas no coinciden.";
+}
+
 // Compartida con la edición del perfil.
 export function usernameError(value: string): string | undefined {
   if (!value) return "El nombre de usuario es obligatorio.";
