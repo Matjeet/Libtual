@@ -30,6 +30,15 @@ describe("proxy", () => {
     expect(redirectedTo(await visit("/ingresar"))).toBe("http://localhost:3000/inicio");
   });
 
+  test("con sesión, la página de la contraseña nueva lleva a /inicio", async () => {
+    session.active = true;
+    expect(redirectedTo(await visit("/nueva-contrasena"))).toBe("http://localhost:3000/inicio");
+  });
+
+  test("sin sesión, la página de la contraseña nueva se abre", async () => {
+    expect(redirectedTo(await visit("/nueva-contrasena"))).toBeNull();
+  });
+
   test("sin sesión, la raíz se queda en la raíz y /inicio lleva al login", async () => {
     expect(redirectedTo(await visit("/"))).toBeNull();
     expect(redirectedTo(await visit("/inicio"))).toBe("http://localhost:3000/ingresar");
