@@ -169,7 +169,9 @@ export async function issueAndSendCode(admin: SupabaseClient, userId: string, em
 
 export type CodeCheck = "ok" | "wrong" | "expired" | "locked" | "missing" | "error";
 
-// Revisa el código escrito. Un intento fallido suma uno; al llegar a MAX_ATTEMPTS hay que pedir otro código.
+// Revisa el código escrito. Cada revisión gasta un intento; al llegar a MAX_ATTEMPTS hay que pedir otro código.
+// El intento se suma en la base antes de comparar y en un solo paso (use_code_attempt): así muchos intentos en
+// paralelo no pueden contar como uno solo.
 // Con "ok" la fila se conserva: se borra después de confirmar el correo, para no perder el código si eso falla.
 // Un código pedido para otra cosa cuenta como si no hubiera código (y no suma intentos).
 export async function checkCode(
@@ -179,22 +181,23 @@ export async function checkCode(
   purpose: CodePurpose,
   now = new Date(),
 ): Promise<CodeCheck> {
-  const { data, error } = await admin
-    .from("email_otps")
-    .select("code, attempts, expires_at, purpose")
-    .eq("user_id", userId)
-    .maybeSingle();
+  const { data, error } = await admin.rpc("use_code_attempt", { p_user: userId, p_purpose: purpose, p_max: MAX_ATTEMPTS });
   if (error) return "error";
-  if (!data || data.purpose !== purpose) return "missing";
-  if (data.attempts >= MAX_ATTEMPTS) return "locked";
-  if (new Date(data.expires_at) <= now) return "expired";
-  if (data.code === input) return "ok";
+  const attempt = (data as { code: string; attempts: number; expires_at: string }[] | null)?.[0];
 
-  // shortcut: leer y sumar no es atómico; intentos en paralelo pueden contar uno solo. Si llega a importar, pasarlo a
-  // una función SQL que haga attempts = attempts + 1.
-  const attempts = data.attempts + 1;
-  await admin.from("email_otps").update({ attempts }).eq("user_id", userId);
-  return attempts >= MAX_ATTEMPTS ? "locked" : "wrong";
+  if (!attempt) {
+    // No quedaba intento: o no hay código para esto, o ya se gastaron los intentos.
+    const { data: current, error: readError } = await admin
+      .from("email_otps")
+      .select("attempts, purpose")
+      .eq("user_id", userId)
+      .maybeSingle();
+    if (readError) return "error";
+    return current?.purpose === purpose ? "locked" : "missing";
+  }
+  if (new Date(attempt.expires_at) <= now) return "expired";
+  if (attempt.code === input) return "ok";
+  return attempt.attempts >= MAX_ATTEMPTS ? "locked" : "wrong";
 }
 
 export async function deleteCode(admin: SupabaseClient, userId: string) {

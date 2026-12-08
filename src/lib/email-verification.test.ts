@@ -29,7 +29,11 @@ function fakeAdmin(rows: Row[] = []) {
     rows,
     select: () => ({
       eq: (column: keyof Row, value: string) => ({
-        maybeSingle: async () => ({ data: rows.find((row) => row[column] === value) ?? null, error: null }),
+        // Una copia, como devuelve la base: cambiar la fila después no cambia lo que ya se leyó.
+        maybeSingle: async () => {
+          const found = rows.find((row) => row[column] === value);
+          return { data: found ? { ...found } : null, error: null };
+        },
       }),
     }),
     upsert: async (row: Row) => {
@@ -52,7 +56,15 @@ function fakeAdmin(rows: Row[] = []) {
       },
     }),
   };
-  return { table, admin: { from: () => table } as unknown as SupabaseClient };
+  // use_code_attempt: suma el intento y devuelve la fila en un solo paso (atómico, como el update de la función SQL).
+  const rpc = async (name: string, args: { p_user: string; p_purpose: string; p_max: number }) => {
+    if (name !== "use_code_attempt") throw new Error(`rpc inesperada: ${name}`);
+    const found = rows.find((row) => row.user_id === args.p_user && row.purpose === args.p_purpose && row.attempts < args.p_max);
+    if (!found) return { data: [], error: null };
+    found.attempts += 1;
+    return { data: [{ code: found.code, attempts: found.attempts, expires_at: found.expires_at }], error: null };
+  };
+  return { table, admin: { from: () => table, rpc } as unknown as SupabaseClient };
 }
 
 const NOW = new Date("2026-12-06T12:00:00Z");
@@ -169,6 +181,15 @@ describe("checkCode", () => {
   test("código vencido", async () => {
     const { admin } = fakeAdmin([row({ expires_at: NOW.toISOString() })]);
     expect(await checkCode(admin, "u1", "123456", "verify", NOW)).toBe("expired");
+  });
+
+  test("los intentos en paralelo cuentan todos: no se pueden probar más de 5 códigos", async () => {
+    const { admin, table } = fakeAdmin([row()]);
+    const guesses = Array.from({ length: 20 }, (_, i) => String(i).padStart(6, "0"));
+    const results = await Promise.all(guesses.map((guess) => checkCode(admin, "u1", guess, "verify", NOW)));
+    expect(results.filter((result) => result === "wrong")).toHaveLength(4);
+    expect(results.filter((result) => result === "locked")).toHaveLength(16);
+    expect(table.rows[0].attempts).toBe(5);
   });
 
   test("checkCode no acepta un código de otro propósito", async () => {
