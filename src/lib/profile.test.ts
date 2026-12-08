@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { beforeEach, describe, expect, test, vi } from "vitest";
-import { checkUsername, deleteAccount, updateUsername } from "./profile";
+import { checkUsername, deleteAccount, deleteAccountWithCode, sendDeleteCode, updateUsername } from "./profile";
 
 // Supabase simulado: sesión, perfil actual, RPC de disponibilidad y resultado del update.
 const db = vi.hoisted(() => ({
@@ -13,7 +13,7 @@ const db = vi.hoisted(() => ({
 vi.mock("@/lib/supabase/server", () => ({
   createClient: async () => ({
     auth: {
-      getClaims: async () => ({ data: db.userId ? { claims: { sub: db.userId } } : null }),
+      getClaims: async () => ({ data: db.userId ? { claims: { sub: db.userId, email: "ana@correo.com" } } : null }),
       signOut: db.signOut,
     },
     rpc: db.rpc,
@@ -23,6 +23,10 @@ vi.mock("@/lib/supabase/server", () => ({
     }),
   }),
 }));
+const deleteUser = vi.hoisted(() => vi.fn());
+vi.mock("@/lib/supabase/admin", () => ({ createAdminClient: () => ({ auth: { admin: { deleteUser } } }) }));
+const codes = vi.hoisted(() => ({ checkCode: vi.fn(), issueAndSendCode: vi.fn(), resendWait: vi.fn() }));
+vi.mock("@/lib/email-verification", () => codes);
 const refresh = vi.hoisted(() => vi.fn());
 vi.mock("next/cache", () => ({ refresh }));
 
@@ -33,6 +37,10 @@ beforeEach(() => {
   db.update.mockReset().mockImplementation(async ({ username }: { username: string }) => ({ data: { username }, error: null }));
   refresh.mockReset();
   db.signOut.mockReset().mockResolvedValue({ error: null });
+  deleteUser.mockReset().mockResolvedValue({ error: null });
+  codes.checkCode.mockReset().mockResolvedValue("ok");
+  codes.issueAndSendCode.mockReset().mockResolvedValue(true);
+  codes.resendWait.mockReset().mockResolvedValue(0);
 });
 
 describe("checkUsername", () => {
@@ -111,5 +119,47 @@ describe("deleteAccount", () => {
     expect(db.rpc).toHaveBeenCalledWith("delete_own_account", { p_password: " Clave#2026 " });
     // Cerrarla aquí haría que Next redirija antes de mostrar la despedida.
     expect(db.signOut).not.toHaveBeenCalled();
+  });
+});
+
+describe("sendDeleteCode", () => {
+  test("envía al correo de la sesión un código para eliminar la cuenta", async () => {
+    expect(await sendDeleteCode()).toEqual({ sent: true });
+    expect(codes.issueAndSendCode).toHaveBeenCalledWith(expect.anything(), "user-1", "ana@correo.com", "delete");
+  });
+
+  test("respeta la espera entre códigos", async () => {
+    codes.resendWait.mockResolvedValue(42);
+    expect(await sendDeleteCode()).toEqual({ error: "Espera 42 segundos para pedir otro código." });
+    expect(codes.issueAndSendCode).not.toHaveBeenCalled();
+  });
+
+  test("si el correo no sale lo informa; sin sesión no envía nada", async () => {
+    codes.issueAndSendCode.mockResolvedValue(false);
+    expect(await sendDeleteCode()).toEqual({ error: "No pudimos enviar el código. Intenta de nuevo en un momento." });
+    db.userId = undefined;
+    expect(await sendDeleteCode()).toEqual({ error: "Tu sesión terminó. Vuelve a ingresar." });
+  });
+});
+
+describe("deleteAccountWithCode", () => {
+  test("con el código correcto elimina el usuario", async () => {
+    expect(await deleteAccountWithCode("123456")).toEqual({ deleted: true });
+    expect(codes.checkCode).toHaveBeenCalledWith(expect.anything(), "user-1", "123456");
+    expect(deleteUser).toHaveBeenCalledWith("user-1");
+  });
+
+  test("un código incompleto, incorrecto o vencido no elimina nada", async () => {
+    expect(await deleteAccountWithCode("123")).toEqual({ error: "Escribe los 6 dígitos del código." });
+    codes.checkCode.mockResolvedValue("wrong");
+    expect(await deleteAccountWithCode("123456")).toEqual({ error: "El código no es correcto." });
+    codes.checkCode.mockResolvedValue("expired");
+    expect(await deleteAccountWithCode("123456")).toEqual({ error: "El código venció. Pide uno nuevo." });
+    expect(deleteUser).not.toHaveBeenCalled();
+  });
+
+  test("si Supabase no lo borra, da un mensaje genérico", async () => {
+    deleteUser.mockResolvedValue({ error: { message: "fail" } });
+    expect(await deleteAccountWithCode("123456")).toEqual({ error: "No pudimos eliminar tu cuenta. Intenta de nuevo." });
   });
 });

@@ -15,7 +15,7 @@ vi.mock("@/lib/auth", () => ({ signOut }));
 // El flujo de eliminación se prueba en DeleteAccount.test.tsx.
 vi.mock("@/components/organisms/DeleteAccount", () => ({ DeleteAccount: () => <button type="button">Eliminar cuenta</button> }));
 
-const PROFILE: Profile = { email: "ana@correo.com", username: "ana_23", countryCode: "CO", countryName: "Colombia" };
+const PROFILE: Profile = { email: "ana@correo.com", username: "ana_23", countryCode: "CO", countryName: "Colombia", hasPassword: true };
 
 const trigger = () => screen.getByRole("button", { name: "Mi perfil" });
 const usernameInput = () => screen.getByLabelText("Nombre de usuario");

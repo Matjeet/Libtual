@@ -36,9 +36,13 @@ export default function PrivacyPage() {
             cifrada: nadie puede leerla, ni siquiera nosotros.
           </li>
           <li>
-            <strong>Para confirmar tu correo:</strong> un código de 6 dígitos que te enviamos al registrarte o si ingresas sin haberlo
-            confirmado. Vence a los 15 minutos y se borra en cuanto
-            lo usas.
+            <strong>Si ingresas con Google:</strong> Google nos entrega tu correo, tu nombre y tu foto de perfil, que quedan guardados con tu cuenta; en
+            Libtual solo usamos el correo. No recibimos tu contraseña de Google. El nombre de usuario, el país y la fecha de nacimiento nos los das tú al
+            completar tu perfil.
+          </li>
+          <li>
+            <strong>Códigos de confirmación:</strong> un código de 6 dígitos que te enviamos para confirmar tu correo (al registrarte o si ingresas sin haberlo confirmado) o, si ingresas con
+            Google, para confirmar que quieres eliminar tu cuenta. Vence a los 15 minutos y se borra en cuanto lo usas.
           </li>
           <li>
             <strong>Lo que guardas en tu librería:</strong> tus libros (título, autor, año, páginas, género, estado de lectura, comentario, cita, colores y
@@ -88,6 +92,9 @@ export default function PrivacyPage() {
           </li>
           <li>
             <strong>Resend:</strong> envío de correos del servicio, como el código para confirmar tu correo.
+          </li>
+          <li>
+            <strong>Google:</strong> solo si eliges ingresar con Google. Comprueba quién eres y nos entrega los datos del punto 2.
           </li>
         </ul>
         <p>

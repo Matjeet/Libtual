@@ -6,7 +6,9 @@ import { DeleteAccount } from "./DeleteAccount";
 
 // Las server actions se reemplazan: aquí solo se prueba el flujo del modal.
 const deleteAccount = vi.hoisted(() => vi.fn<(password: string) => Promise<DeleteAccountResult>>());
-vi.mock("@/lib/profile", () => ({ deleteAccount }));
+const deleteAccountWithCode = vi.hoisted(() => vi.fn<(code: string) => Promise<DeleteAccountResult>>());
+const sendDeleteCode = vi.hoisted(() => vi.fn<() => Promise<{ error?: string; sent?: boolean }>>());
+vi.mock("@/lib/profile", () => ({ deleteAccount, deleteAccountWithCode, sendDeleteCode }));
 const signOut = vi.hoisted(() => vi.fn(async () => {}));
 vi.mock("@/lib/auth", () => ({ signOut }));
 
@@ -20,6 +22,8 @@ async function goToPassword(user: UserEvent) {
 
 beforeEach(() => {
   deleteAccount.mockReset();
+  deleteAccountWithCode.mockReset();
+  sendDeleteCode.mockReset().mockResolvedValue({ sent: true });
   signOut.mockClear();
 });
 
@@ -91,5 +95,49 @@ describe("DeleteAccount", () => {
     // signOut cierra la sesión y redirige a "/".
     await user.click(button("Ir al inicio"));
     expect(signOut).toHaveBeenCalled();
+  });
+
+  describe("sin contraseña (ingresó con Google)", () => {
+    const digits = () => within(modal()).getAllByLabelText(/Dígito \d de 6/);
+
+    test("Continuar envía un código al correo y pide escribirlo en vez de la contraseña", async () => {
+      const user = userEvent.setup();
+      render(<DeleteAccount withPassword={false} />);
+      await goToPassword(user);
+
+      expect(sendDeleteCode).toHaveBeenCalledTimes(1);
+      expect(await within(modal()).findByRole("heading", { name: "Confirma con un código" })).toBeInTheDocument();
+      expect(within(modal()).queryByLabelText("Contraseña")).not.toBeInTheDocument();
+      expect(digits()).toHaveLength(6);
+      expect(button("Eliminar cuenta")).toBeDisabled();
+    });
+
+    test("con el código incorrecto muestra el error; con el correcto se despide", async () => {
+      deleteAccountWithCode.mockResolvedValueOnce({ error: "El código no es correcto." }).mockResolvedValueOnce({ deleted: true });
+      const user = userEvent.setup();
+      render(<DeleteAccount withPassword={false} />);
+      await goToPassword(user);
+      await within(modal()).findByRole("heading", { name: "Confirma con un código" });
+
+      await user.click(digits()[0]);
+      await user.paste("111111");
+      await user.click(button("Eliminar cuenta"));
+      expect(await within(modal()).findByText("El código no es correcto.")).toBeInTheDocument();
+      expect(deleteAccountWithCode).toHaveBeenCalledWith("111111");
+
+      await user.click(digits()[0]);
+      await user.paste("123456");
+      await user.click(button("Eliminar cuenta"));
+      expect(await screen.findByRole("heading", { name: "Lamentamos que te vayas" })).toBeInTheDocument();
+    });
+
+    test("se puede pedir otro código", async () => {
+      const user = userEvent.setup();
+      render(<DeleteAccount withPassword={false} />);
+      await goToPassword(user);
+      await user.click(await within(modal()).findByRole("button", { name: "Pide un código nuevo" }));
+      expect(sendDeleteCode).toHaveBeenCalledTimes(2);
+      expect(await within(modal()).findByText("Te enviamos un código nuevo.")).toBeInTheDocument();
+    });
   });
 });

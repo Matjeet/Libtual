@@ -1,7 +1,9 @@
 "use server";
 
 import { refresh } from "next/cache";
+import { checkCode, issueAndSendCode, resendWait } from "@/lib/email-verification";
 import { usernameError } from "@/lib/registration";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
 export type UsernameResult = { error?: string; username?: string };
@@ -72,5 +74,51 @@ export async function deleteAccount(password: string): Promise<DeleteAccountResu
 
   // La sesión se cierra después, al salir del modal de despedida: borrar las cookies aquí haría que Next
   // vuelva a renderizar la página actual sin sesión y redirija antes de mostrar la despedida.
+  return { deleted: true };
+}
+
+const SESSION_ENDED = "Tu sesión terminó. Vuelve a ingresar.";
+
+// Quien ingresó con Google no tiene contraseña: confirma la eliminación con un código que le enviamos al correo.
+// Usa la misma tabla que la confirmación del correo (un código por usuario; pedir otro reemplaza el anterior).
+export async function sendDeleteCode(): Promise<{ error?: string; sent?: boolean }> {
+  const supabase = await createClient();
+  const { data: auth } = await supabase.auth.getClaims();
+  const userId = auth?.claims?.sub;
+  const email = auth?.claims?.email;
+  if (!userId || !email) return { error: SESSION_ENDED };
+
+  const admin = createAdminClient();
+  const wait = await resendWait(admin, userId);
+  if (wait > 0) return { error: `Espera ${wait} segundos para pedir otro código.` };
+  if (!(await issueAndSendCode(admin, userId, email, "delete"))) {
+    return { error: "No pudimos enviar el código. Intenta de nuevo en un momento." };
+  }
+  return { sent: true };
+}
+
+const CODE_ERRORS = {
+  wrong: "El código no es correcto.",
+  expired: "El código venció. Pide uno nuevo.",
+  locked: "Demasiados intentos con este código. Pide uno nuevo.",
+  missing: "Pide un código nuevo.",
+  error: "No pudimos eliminar tu cuenta. Intenta de nuevo.",
+} as const;
+
+export async function deleteAccountWithCode(code: string): Promise<DeleteAccountResult> {
+  if (!/^\d{6}$/.test(code)) return { error: "Escribe los 6 dígitos del código." };
+
+  const supabase = await createClient();
+  const { data: auth } = await supabase.auth.getClaims();
+  const userId = auth?.claims?.sub;
+  if (!userId) return { error: SESSION_ENDED };
+
+  const admin = createAdminClient();
+  const result = await checkCode(admin, userId, code);
+  if (result !== "ok") return { error: CODE_ERRORS[result] };
+
+  // Borra el usuario de Auth: el perfil, los libros, los cuadros y el código se borran en cascada.
+  const { error } = await admin.auth.admin.deleteUser(userId);
+  if (error) return { error: CODE_ERRORS.error };
   return { deleted: true };
 }

@@ -5,18 +5,25 @@ import { useEffect, useRef, useState, useTransition, type FormEvent } from "reac
 import { BrokenShelfIllustration } from "@/components/atoms/BrokenShelfIllustration";
 import { Button } from "@/components/atoms/Button";
 import { Input } from "@/components/atoms/Input";
+import { CODE_LENGTH, CodeInput, EMPTY_CODE } from "@/components/molecules/CodeInput";
 import { FormField } from "@/components/molecules/FormField";
 import { signOut } from "@/lib/auth";
-import { deleteAccount } from "@/lib/profile";
+import { deleteAccount, deleteAccountWithCode, sendDeleteCode } from "@/lib/profile";
 
-type Step = "warning" | "password" | "farewell";
+type Step = "warning" | "password" | "code" | "farewell";
 
-// Botón "Eliminar cuenta" y su modal en tres pasos: advertencia, contraseña y despedida.
-export function DeleteAccount() {
+// Botón "Eliminar cuenta" y su modal en tres pasos: advertencia, confirmación y despedida. Se confirma con la
+// contraseña o, si la cuenta no tiene (ingresó con Google), con un código que le llega al correo.
+export function DeleteAccount({ withPassword = true }: { withPassword?: boolean }) {
   const [step, setStep] = useState<Step>("warning");
   const [password, setPassword] = useState("");
+  const [digits, setDigits] = useState(EMPTY_CODE);
   const [error, setError] = useState<string>();
+  // Aviso de que se envió un código nuevo.
+  const [notice, setNotice] = useState<string>();
   const [pending, startTransition] = useTransition();
+  // Aparte de pending, para no mostrar "Eliminando..." mientras se envía un código.
+  const [sending, startSending] = useTransition();
   const dialogRef = useRef<HTMLDialogElement>(null);
   const cancelRef = useRef<HTMLButtonElement>(null);
   const passwordRef = useRef<HTMLInputElement>(null);
@@ -31,7 +38,9 @@ export function DeleteAccount() {
   function open() {
     setStep("warning");
     setPassword("");
+    setDigits(EMPTY_CODE);
     setError(undefined);
+    setNotice(undefined);
     dialogRef.current?.showModal();
     cancelRef.current?.focus();
   }
@@ -39,6 +48,29 @@ export function DeleteAccount() {
   // Cierra la sesión de la cuenta ya eliminada y lleva a la página inicial (lo hace la server action).
   function goHome() {
     startTransition(() => signOut());
+  }
+
+  // Envía el código (el primero al pasar de la advertencia, o uno nuevo a pedido).
+  function sendCode(again: boolean) {
+    startSending(async () => {
+      const result = await sendDeleteCode();
+      setStep("code");
+      setDigits(EMPTY_CODE);
+      setError(result.error);
+      setNotice(result.sent && again ? "Te enviamos un código nuevo." : undefined);
+    });
+  }
+
+  function submitCode(event: FormEvent) {
+    event.preventDefault();
+    const code = digits.join("");
+    if (code.length !== CODE_LENGTH) return;
+    startTransition(async () => {
+      const result = await deleteAccountWithCode(code);
+      if (result.deleted) return setStep("farewell");
+      setError(result.error);
+      setNotice(undefined);
+    });
   }
 
   function submit(event: FormEvent) {
@@ -62,7 +94,8 @@ export function DeleteAccount() {
         aria-labelledby="delete-dialog-title"
         onCancel={(event) => pending && event.preventDefault()}
         onClose={() => step === "farewell" && goHome()}
-        className="m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl bg-card p-6 text-foreground shadow-xl backdrop:bg-black/40 backdrop:backdrop-blur-sm"
+        // Hasta 375 px el modal ocupa todo el ancho con menos padding: así caben las seis casillas del código (6 × 44 px).
+        className="m-auto w-full max-w-md rounded-2xl bg-card p-4 min-[375px]:w-[calc(100%-2rem)] min-[375px]:p-6 text-foreground shadow-xl backdrop:bg-black/40 backdrop:backdrop-blur-sm"
       >
         {step === "warning" && (
           <>
@@ -74,8 +107,8 @@ export function DeleteAccount() {
               Esta acción es irreversible. Una vez eliminada tu cuenta, todos sus datos se perderán definitivamente.
             </p>
             <div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
-              <Button variant="ghost" onClick={() => setStep("password")}>
-                Continuar
+              <Button variant="ghost" onClick={() => (withPassword ? setStep("password") : sendCode(false))} disabled={sending}>
+                {sending ? "Enviando código..." : "Continuar"}
               </Button>
               <Button ref={cancelRef} onClick={() => dialogRef.current?.close()}>
                 Cancelar
@@ -112,6 +145,44 @@ export function DeleteAccount() {
                 Cancelar
               </Button>
               <Button type="submit" variant="destructive" disabled={!password || pending}>
+                {pending ? "Eliminando..." : "Eliminar cuenta"}
+              </Button>
+            </div>
+          </form>
+        )}
+
+        {step === "code" && (
+          <form onSubmit={submitCode} noValidate>
+            <h2 id="delete-dialog-title" className="text-xl font-semibold">
+              Confirma con un código
+            </h2>
+            <p className="mt-2 text-foreground/80">Te enviamos un código de 6 dígitos a tu correo. Escríbelo para eliminar tu cuenta.</p>
+            <fieldset className="mt-4 flex flex-col gap-1.5">
+              <legend className="sr-only">Código para eliminar la cuenta</legend>
+              <CodeInput
+                digits={digits}
+                onChange={(next) => {
+                  setDigits(next);
+                  setError(undefined);
+                }}
+                invalid={Boolean(error)}
+                describedBy="delete-code-error"
+                autoFocus
+              />
+              <p id="delete-code-error" className={`min-h-5 text-center text-sm ${error ? "text-danger" : "text-foreground/80"}`} aria-live="polite">
+                {error ?? notice}
+              </p>
+            </fieldset>
+            <div className="flex justify-center">
+              <Button variant="ghost" onClick={() => sendCode(true)} disabled={pending || sending}>
+                {sending ? "Enviando..." : "Pide un código nuevo"}
+              </Button>
+            </div>
+            <div className="mt-4 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+              <Button variant="ghost" onClick={() => dialogRef.current?.close()} disabled={pending}>
+                Cancelar
+              </Button>
+              <Button type="submit" variant="destructive" disabled={digits.join("").length !== CODE_LENGTH || pending || sending}>
                 {pending ? "Eliminando..." : "Eliminar cuenta"}
               </Button>
             </div>

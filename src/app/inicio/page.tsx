@@ -26,7 +26,14 @@ async function AuthenticatedHome() {
   const supabase = await createClient();
   const { data } = await supabase.auth.getClaims();
   if (!data?.claims) redirect("/ingresar");
-  const [paintings, books] = await Promise.all([getPaintingImages(supabase, data.claims.sub), getUserBooks(supabase, data.claims.sub)]);
+  const userId = data.claims.sub;
+  const [{ data: profile, error: profileError }, paintings, books] = await Promise.all([
+    supabase.from("profiles").select("id").eq("id", userId).maybeSingle(),
+    getPaintingImages(supabase, userId),
+    getUserBooks(supabase, userId),
+  ]);
+  // Quien ingresó con Google todavía no tiene perfil hasta completar sus datos.
+  if (!profile && !profileError) redirect("/completar-perfil");
 
   return (
     <RoomScene paintings={paintings} genres={bookGenres(books)}>
