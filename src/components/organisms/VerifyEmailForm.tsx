@@ -1,16 +1,10 @@
 "use client";
 
-import { startTransition, useActionState, useEffect, useState, type FormEvent } from "react";
+import { startTransition, useActionState, useState, type FormEvent } from "react";
 import { resendCode, verifyEmail, type ResendState, type VerifyState } from "@/app/verificar-correo/actions";
 import { Button } from "@/components/atoms/Button";
 import { CODE_LENGTH, CodeInput, EMPTY_CODE } from "@/components/molecules/CodeInput";
-
-// Desde aquí (en segundos) el contador se pone en rojo.
-const WARNING_SECONDS = 120;
-
-function formatTime(seconds: number) {
-  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
-}
+import { CodeTimer, useSecondsLeft } from "@/components/molecules/CodeTimer";
 
 // expiresAt: vencimiento del código vigente (ISO), o null si no hay ninguno.
 export function VerifyEmailForm({ email, expiresAt }: { email: string; expiresAt: string | null }) {
@@ -19,17 +13,11 @@ export function VerifyEmailForm({ email, expiresAt }: { email: string; expiresAt
   const [digits, setDigits] = useState(EMPTY_CODE);
   // Respuesta del servidor que ya no aplica porque el usuario cambió el código después de recibirla.
   const [editedAfter, setEditedAfter] = useState<VerifyState | null>(null);
-  const [now, setNow] = useState(() => Date.now());
 
   // Un código nuevo reinicia el contador.
   const expiry = resent.expiresAt !== undefined ? resent.expiresAt : expiresAt;
-  const secondsLeft = expiry ? Math.max(0, Math.ceil((new Date(expiry).getTime() - now) / 1000)) : 0;
+  const secondsLeft = useSecondsLeft(expiry);
   const expired = secondsLeft === 0;
-
-  useEffect(() => {
-    const timer = setInterval(() => setNow(Date.now()), 1000);
-    return () => clearInterval(timer);
-  }, []);
 
   const code = digits.join("");
   const error = verifying || editedAfter === state ? undefined : state.error;
@@ -57,15 +45,7 @@ export function VerifyEmailForm({ email, expiresAt }: { email: string; expiresAt
           <legend className="mb-1.5 text-sm font-medium">Código de verificación</legend>
           <input type="hidden" name="code" value={code} />
           <CodeInput digits={digits} onChange={changeDigits} invalid={Boolean(error)} describedBy="code-timer code-error" />
-          <p id="code-timer" className={`text-center text-sm ${secondsLeft <= WARNING_SECONDS ? "text-danger" : "text-foreground/80"}`}>
-            {expired ? (
-              <span role="alert">El código venció. Pide uno nuevo.</span>
-            ) : (
-              <>
-                El código vence en <span role="timer" suppressHydrationWarning className="font-semibold tabular-nums">{formatTime(secondsLeft)}</span>
-              </>
-            )}
-          </p>
+          <CodeTimer id="code-timer" secondsLeft={secondsLeft} />
           <p id="code-error" className="min-h-5 text-center text-sm text-danger" aria-live="polite">
             {error}
           </p>
