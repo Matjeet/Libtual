@@ -97,3 +97,6 @@ export async function revokeSessions(admin: SupabaseClient, userId: string): Pro
   const { error } = await admin.rpc("revoke_user_sessions", { p_user: userId });
   return !error;
 }
+
+// Un solo mensaje para cualquier fallo al revisar el código, para no revelar si el correo tiene cuenta.
+export const RECOVERY_CODE_ERROR = "El código no es correcto o ya no sirve. Revísalo o pide uno nuevo.";
