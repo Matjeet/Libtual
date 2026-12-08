@@ -1,11 +1,11 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { inheritsUnconfirmedAccount } from "@/lib/google-auth";
+import { appUrl, inheritsUnconfirmedAccount } from "@/lib/google-auth";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
 // Vuelta de Google: cambia el código por la sesión y lleva a /inicio, o a /completar-perfil si todavía no hay perfil.
 export async function GET(request: NextRequest) {
-  const to = (path: string) => NextResponse.redirect(new URL(path, request.url), 303);
+  const to = (path: string) => NextResponse.redirect(appUrl(request, path), 303);
   const code = request.nextUrl.searchParams.get("code");
   // Sin código: la persona canceló en Google o Google devolvió un error.
   if (!code) return to("/ingresar?error=google");
