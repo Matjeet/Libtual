@@ -87,6 +87,14 @@ describe("setNewPassword (server action)", () => {
     expect(signInWithPassword).toHaveBeenCalledWith({ email: "ana@correo.com", password: PASSWORD });
   });
 
+  test("si no pudo cerrar las demás sesiones, lo registra y sigue", async () => {
+    recovery.revokeSessions.mockImplementation(track("revokeSessions", false));
+    const logError = vi.spyOn(console, "error").mockImplementation(() => {});
+    await expect(setNewPassword({}, form(PASSWORD))).rejects.toThrow("NEXT_REDIRECT:/inicio");
+    expect(logError).toHaveBeenCalledWith(expect.stringContaining("u1"));
+    logError.mockRestore();
+  });
+
   test("si no pudo iniciar sesión, la contraseña ya cambió: lleva al login con el aviso", async () => {
     signInWithPassword.mockImplementation(track("signInWithPassword", { error: { message: "falló" } }));
     await expect(setNewPassword({}, form(PASSWORD))).rejects.toThrow("NEXT_REDIRECT:/ingresar?aviso=contrasena");

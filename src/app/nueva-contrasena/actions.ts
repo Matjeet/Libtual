@@ -36,8 +36,11 @@ export async function setNewPassword(_prev: NewPasswordState, formData: FormData
   // El código y la cookie ya cumplieron: un segundo envío vuelve al login.
   await deleteCode(admin, user.userId);
   await clearRecoveryCookie();
-  // shortcut: si falla, las otras sesiones siguen abiertas hasta que venzan; no se detiene el cambio por eso.
-  await revokeSessions(admin, user.userId);
+  // Si falla, la contraseña ya cambió y no tiene sentido detener el ingreso, pero las otras sesiones siguen abiertas:
+  // queda en los logs del servidor para revisarlo.
+  if (!(await revokeSessions(admin, user.userId))) {
+    console.error(`No se pudieron cerrar las sesiones del usuario ${user.userId} al recuperar su contraseña.`);
+  }
 
   const supabase = await createClient();
   const { error: signInError } = await supabase.auth.signInWithPassword({ email: user.email, password });
