@@ -7,6 +7,7 @@ import { LoginForm } from "./LoginForm";
 // La server action se reemplaza: aquí solo se prueba el comportamiento del formulario.
 const login = vi.hoisted(() => vi.fn<(prev: LoginState, formData: FormData) => Promise<LoginState>>());
 vi.mock("@/app/ingresar/actions", () => ({ login }));
+vi.mock("@/app/ingresar/recovery-actions", () => ({ requestRecoveryCode: vi.fn(), verifyRecoveryCode: vi.fn() }));
 
 const email = () => screen.getByLabelText("Correo electrónico");
 const password = () => screen.getByLabelText("Contraseña");
@@ -24,6 +25,15 @@ beforeEach(() => {
 });
 
 describe("LoginForm", () => {
+  test("el enlace para recuperar la contraseña abre el modal con el correo escrito", async () => {
+    const user = userEvent.setup();
+    render(<LoginForm />);
+    await user.type(email(), "ana@correo.com");
+    await user.click(screen.getByRole("button", { name: "¿Olvidaste tu contraseña?" }));
+    expect(screen.getByRole("dialog")).toHaveAccessibleName("Recupera tu contraseña");
+    expect(document.getElementById("recovery-email")).toHaveValue("ana@correo.com");
+  });
+
   test("el botón está deshabilitado hasta tener un correo válido y una contraseña", async () => {
     const user = userEvent.setup();
     render(<LoginForm />);
