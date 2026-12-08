@@ -1,7 +1,7 @@
 "use server";
 
 import { refresh } from "next/cache";
-import { checkCode, issueAndSendCode, resendWait } from "@/lib/email-verification";
+import { checkCode, codeExpiresAt, issueAndSendCode, resendWait } from "@/lib/email-verification";
 import { usernameError } from "@/lib/registration";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
@@ -81,7 +81,11 @@ const SESSION_ENDED = "Tu sesión terminó. Vuelve a ingresar.";
 
 // Quien ingresó con Google no tiene contraseña: confirma la eliminación con un código que le enviamos al correo.
 // Usa la misma tabla que la confirmación del correo (un código por usuario; pedir otro reemplaza el anterior).
-export async function sendDeleteCode(): Promise<{ error?: string; sent?: boolean }> {
+// expiresAt: vencimiento del código vigente, para el contador del modal. Si hay que esperar para pedir otro, es el
+// del código que ya se envió.
+export type SendDeleteCodeResult = { error?: string; sent?: boolean; expiresAt?: string | null };
+
+export async function sendDeleteCode(): Promise<SendDeleteCodeResult> {
   const supabase = await createClient();
   const { data: auth } = await supabase.auth.getClaims();
   const userId = auth?.claims?.sub;
@@ -90,11 +94,11 @@ export async function sendDeleteCode(): Promise<{ error?: string; sent?: boolean
 
   const admin = createAdminClient();
   const wait = await resendWait(admin, userId);
-  if (wait > 0) return { error: `Espera ${wait} segundos para pedir otro código.` };
+  if (wait > 0) return { error: `Espera ${wait} segundos para pedir otro código.`, expiresAt: await codeExpiresAt(admin, userId) };
   if (!(await issueAndSendCode(admin, userId, email, "delete"))) {
     return { error: "No pudimos enviar el código. Intenta de nuevo en un momento." };
   }
-  return { sent: true };
+  return { sent: true, expiresAt: await codeExpiresAt(admin, userId) };
 }
 
 const CODE_ERRORS = {

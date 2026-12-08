@@ -6,6 +6,7 @@ import { BrokenShelfIllustration } from "@/components/atoms/BrokenShelfIllustrat
 import { Button } from "@/components/atoms/Button";
 import { Input } from "@/components/atoms/Input";
 import { CODE_LENGTH, CodeInput, EMPTY_CODE } from "@/components/molecules/CodeInput";
+import { CodeTimer, useSecondsLeft } from "@/components/molecules/CodeTimer";
 import { FormField } from "@/components/molecules/FormField";
 import { signOut } from "@/lib/auth";
 import { deleteAccount, deleteAccountWithCode, sendDeleteCode } from "@/lib/profile";
@@ -18,6 +19,10 @@ export function DeleteAccount({ withPassword = true }: { withPassword?: boolean 
   const [step, setStep] = useState<Step>("warning");
   const [password, setPassword] = useState("");
   const [digits, setDigits] = useState(EMPTY_CODE);
+  // Vencimiento del código enviado (ISO), o null si todavía no hay uno.
+  const [expiresAt, setExpiresAt] = useState<string | null>(null);
+  const secondsLeft = useSecondsLeft(expiresAt);
+  const expired = expiresAt !== null && secondsLeft === 0;
   const [error, setError] = useState<string>();
   // Aviso de que se envió un código nuevo.
   const [notice, setNotice] = useState<string>();
@@ -39,6 +44,7 @@ export function DeleteAccount({ withPassword = true }: { withPassword?: boolean 
     setStep("warning");
     setPassword("");
     setDigits(EMPTY_CODE);
+    setExpiresAt(null);
     setError(undefined);
     setNotice(undefined);
     dialogRef.current?.showModal();
@@ -56,6 +62,8 @@ export function DeleteAccount({ withPassword = true }: { withPassword?: boolean 
       const result = await sendDeleteCode();
       setStep("code");
       setDigits(EMPTY_CODE);
+      // Un código nuevo reinicia el contador.
+      if (result.expiresAt !== undefined) setExpiresAt(result.expiresAt);
       setError(result.error);
       setNotice(result.sent && again ? "Te enviamos un código nuevo." : undefined);
     });
@@ -64,7 +72,7 @@ export function DeleteAccount({ withPassword = true }: { withPassword?: boolean 
   function submitCode(event: FormEvent) {
     event.preventDefault();
     const code = digits.join("");
-    if (code.length !== CODE_LENGTH) return;
+    if (code.length !== CODE_LENGTH || expired) return;
     startTransition(async () => {
       const result = await deleteAccountWithCode(code);
       if (result.deleted) return setStep("farewell");
@@ -166,15 +174,17 @@ export function DeleteAccount({ withPassword = true }: { withPassword?: boolean 
                   setError(undefined);
                 }}
                 invalid={Boolean(error)}
-                describedBy="delete-code-error"
+                describedBy="delete-code-timer delete-code-error"
                 autoFocus
               />
+              {expiresAt !== null && <CodeTimer id="delete-code-timer" secondsLeft={secondsLeft} />}
               <p id="delete-code-error" className={`min-h-5 text-center text-sm ${error ? "text-danger" : "text-foreground/80"}`} aria-live="polite">
                 {error ?? notice}
               </p>
             </fieldset>
             <div className="flex justify-center">
-              <Button variant="ghost" onClick={() => sendCode(true)} disabled={pending || sending}>
+              {/* Con el código vencido es la única acción posible: se resalta. */}
+              <Button variant={expired ? "secondary" : "ghost"} onClick={() => sendCode(true)} disabled={pending || sending}>
                 {sending ? "Enviando..." : "Pide un código nuevo"}
               </Button>
             </div>
@@ -182,7 +192,7 @@ export function DeleteAccount({ withPassword = true }: { withPassword?: boolean 
               <Button variant="ghost" onClick={() => dialogRef.current?.close()} disabled={pending}>
                 Cancelar
               </Button>
-              <Button type="submit" variant="destructive" disabled={digits.join("").length !== CODE_LENGTH || pending || sending}>
+              <Button type="submit" variant="destructive" disabled={digits.join("").length !== CODE_LENGTH || expired || pending || sending}>
                 {pending ? "Eliminando..." : "Eliminar cuenta"}
               </Button>
             </div>
