@@ -21,6 +21,10 @@ export async function findRecoveryAccount(admin: SupabaseClient, email: string):
   return { id: row.id, hasPassword: row.has_password, confirmed: row.confirmed };
 }
 
+// Pedidos de recuperación que se atienden por cuenta en 24 horas. Con 5 intentos por código, deja probar como mucho 50
+// códigos al día: adivinar uno de un millón es inviable. También evita llenar de correos el buzón de alguien.
+export const RECOVERY_DAILY_LIMIT = 10;
+
 // Envía lo que corresponda según la cuenta: el código a quien tiene contraseña, un aviso a quien solo usa Google y
 // nada si no hay cuenta. Se ejecuta después de responder, así que nunca lanza errores: un fallo solo significa que no
 // llegó el correo, y la persona puede pedir otro.
@@ -29,16 +33,21 @@ export async function sendRecovery(admin: SupabaseClient, email: string, now = n
     const account = await findRecoveryAccount(admin, email);
     if (!account) return;
 
-    if (account.hasPassword) {
-      if ((await resendWait(admin, account.id, now)) === 0) await issueAndSendCode(admin, account.id, email, "recovery");
-      return;
-    }
+    // Un código de otro propósito pedido hace menos de 60 s también hace esperar.
+    if (account.hasPassword && (await resendWait(admin, account.id, now)) > 0) return;
 
-    // Solo usa Google. La espera va en recovery_notices: tocar email_otps reemplazaría un código para eliminar la cuenta.
-    const { data } = await admin.from("recovery_notices").select("sent_at").eq("user_id", account.id).maybeSingle();
-    if (data && now.getTime() - new Date(data.sent_at).getTime() < RESEND_SECONDS * 1000) return;
-    await admin.from("recovery_notices").upsert({ user_id: account.id, sent_at: now.toISOString() });
-    await sendEmail({ to: email, ...accountUsesGoogleEmail() });
+    // La espera de 60 s y el tope diario se revisan y se guardan en un solo paso en la base (claim_recovery_request),
+    // así que pedidos en paralelo no pueden pasar todos. Van en recovery_requests y no en email_otps: el aviso a una
+    // cuenta que solo usa Google no debe reemplazar un código para eliminar la cuenta.
+    const { data: claimed, error } = await admin.rpc("claim_recovery_request", {
+      p_user: account.id,
+      p_wait_seconds: RESEND_SECONDS,
+      p_daily_limit: RECOVERY_DAILY_LIMIT,
+    });
+    if (error || claimed !== true) return;
+
+    if (account.hasPassword) await issueAndSendCode(admin, account.id, email, "recovery");
+    else await sendEmail({ to: email, ...accountUsesGoogleEmail() });
   } catch {
     // Nada que hacer: la respuesta ya salió y no puede delatar si la cuenta existe.
   }
