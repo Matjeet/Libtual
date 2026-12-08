@@ -25,7 +25,8 @@ vi.mock("@/lib/supabase/server", () => ({
 }));
 const deleteUser = vi.hoisted(() => vi.fn());
 vi.mock("@/lib/supabase/admin", () => ({ createAdminClient: () => ({ auth: { admin: { deleteUser } } }) }));
-const codes = vi.hoisted(() => ({ checkCode: vi.fn(), issueAndSendCode: vi.fn(), resendWait: vi.fn() }));
+const codes = vi.hoisted(() => ({ checkCode: vi.fn(), codeExpiresAt: vi.fn(), issueAndSendCode: vi.fn(), resendWait: vi.fn() }));
+const EXPIRES_AT = "2026-12-08T10:15:00.000Z";
 vi.mock("@/lib/email-verification", () => codes);
 const refresh = vi.hoisted(() => vi.fn());
 vi.mock("next/cache", () => ({ refresh }));
@@ -41,6 +42,7 @@ beforeEach(() => {
   codes.checkCode.mockReset().mockResolvedValue("ok");
   codes.issueAndSendCode.mockReset().mockResolvedValue(true);
   codes.resendWait.mockReset().mockResolvedValue(0);
+  codes.codeExpiresAt.mockReset().mockResolvedValue(EXPIRES_AT);
 });
 
 describe("checkUsername", () => {
@@ -123,14 +125,14 @@ describe("deleteAccount", () => {
 });
 
 describe("sendDeleteCode", () => {
-  test("envía al correo de la sesión un código para eliminar la cuenta", async () => {
-    expect(await sendDeleteCode()).toEqual({ sent: true });
+  test("envía al correo de la sesión un código para eliminar la cuenta y devuelve su vencimiento", async () => {
+    expect(await sendDeleteCode()).toEqual({ sent: true, expiresAt: EXPIRES_AT });
     expect(codes.issueAndSendCode).toHaveBeenCalledWith(expect.anything(), "user-1", "ana@correo.com", "delete");
   });
 
-  test("respeta la espera entre códigos", async () => {
+  test("respeta la espera entre códigos y devuelve el vencimiento del código que ya se envió", async () => {
     codes.resendWait.mockResolvedValue(42);
-    expect(await sendDeleteCode()).toEqual({ error: "Espera 42 segundos para pedir otro código." });
+    expect(await sendDeleteCode()).toEqual({ error: "Espera 42 segundos para pedir otro código.", expiresAt: EXPIRES_AT });
     expect(codes.issueAndSendCode).not.toHaveBeenCalled();
   });
 
