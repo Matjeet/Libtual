@@ -34,7 +34,7 @@ export async function verifyEmail(_prev: VerifyState, formData: FormData): Promi
   if (!userId) redirect("/ingresar");
 
   const admin = createAdminClient();
-  const result = await checkCode(admin, userId, code);
+  const result = await checkCode(admin, userId, code, "verify");
   if (result !== "ok") return { error: CHECK_ERRORS[result] };
 
   const { data, error } = await admin.auth.admin.updateUserById(userId, { email_confirm: true });
@@ -62,7 +62,7 @@ export async function resendCode(): Promise<ResendState> {
   if (wait > 0) return { error: `Espera ${wait} segundos para pedir otro código.` };
 
   const { data } = await admin.auth.admin.getUserById(userId);
-  const sent = Boolean(data.user?.email) && (await issueAndSendCode(admin, userId, data.user!.email!));
+  const sent = Boolean(data.user?.email) && (await issueAndSendCode(admin, userId, data.user!.email!, "verify"));
   if (!sent) return { error: "No pudimos enviar el código. Intenta de nuevo." };
   return { message: "Te enviamos un código nuevo.", expiresAt: await codeExpiresAt(admin, userId) };
 }

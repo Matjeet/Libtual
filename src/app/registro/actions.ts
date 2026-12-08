@@ -65,7 +65,7 @@ export async function register(_prev: RegisterState, formData: FormData): Promis
   }
 
   // Si el correo no sale, en la página de verificación se puede pedir otro.
-  await issueAndSendCode(admin, data.user.id, values.email);
+  await issueAndSendCode(admin, data.user.id, values.email, "verify");
   await setPendingUser(data.user.id);
   redirect("/verificar-correo");
 }

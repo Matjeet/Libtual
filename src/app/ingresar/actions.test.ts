@@ -63,7 +63,7 @@ describe("login (server action)", () => {
   test("correo sin confirmar: envía un código nuevo y lleva a confirmarlo", async () => {
     signInWithPassword.mockResolvedValue({ data: {}, error: { code: "email_not_confirmed", message: "x" } });
     await expect(login({}, form("ana@correo.com", "Clave#2026"))).rejects.toThrow("NEXT_REDIRECT:/verificar-correo");
-    expect(verification.issueAndSendCode).toHaveBeenCalledWith(expect.anything(), "u1", "ana@correo.com");
+    expect(verification.issueAndSendCode).toHaveBeenCalledWith(expect.anything(), "u1", "ana@correo.com", "verify");
     expect(verification.setPendingUser).toHaveBeenCalledWith("u1");
   });
 

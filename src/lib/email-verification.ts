@@ -3,8 +3,8 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { cookies } from "next/headers";
 import { sendEmail } from "@/lib/email";
 
-// Confirmación del correo con un código de 6 dígitos (registro con correo y contraseña). Solo para el servidor: los
-// códigos viven en email_otps, que solo se lee con el cliente admin (clave secreta).
+// Códigos de 6 dígitos enviados al correo: confirmar el correo, eliminar la cuenta y recuperar la contraseña. Solo para
+// el servidor: los códigos viven en email_otps, que solo se lee con el cliente admin (clave secreta).
 
 export const CODE_MINUTES = 15;
 export const MAX_ATTEMPTS = 5;
@@ -19,9 +19,9 @@ export function generateCode() {
   return randomInt(0, 1_000_000).toString().padStart(6, "0");
 }
 
-// Guarda un código nuevo para el usuario (reemplaza el anterior). Antes revisa que ningún registro lo tenga; si existe,
-// genera otro. Devuelve el código, o null si no pudo guardarlo.
-export async function issueCode(admin: SupabaseClient, userId: string, now = new Date()): Promise<string | null> {
+// Guarda un código nuevo para el usuario (reemplaza el anterior, sea cual sea su propósito). Antes revisa que ningún
+// registro lo tenga; si existe, genera otro. Devuelve el código, o null si no pudo guardarlo.
+export async function issueCode(admin: SupabaseClient, userId: string, purpose: CodePurpose, now = new Date()): Promise<string | null> {
   for (let i = 0; i < ISSUE_TRIES; i++) {
     const code = generateCode();
     const { data: taken, error: readError } = await admin.from("email_otps").select("user_id").eq("code", code).maybeSingle();
@@ -31,7 +31,16 @@ export async function issueCode(admin: SupabaseClient, userId: string, now = new
     const expiresAt = new Date(now.getTime() + CODE_MINUTES * 60_000);
     const { error } = await admin
       .from("email_otps")
-      .upsert({ user_id: userId, code, attempts: 0, created_at: now.toISOString(), expires_at: expiresAt.toISOString() });
+      // token_hash en nulo: un código nuevo invalida el permiso para elegir la contraseña nueva que hubiera.
+      .upsert({
+        user_id: userId,
+        code,
+        attempts: 0,
+        created_at: now.toISOString(),
+        expires_at: expiresAt.toISOString(),
+        purpose,
+        token_hash: null,
+      });
     // 23505: otro registro guardó el mismo código entre la revisión y el guardado; se prueba con otro.
     if (error?.code === "23505") continue;
     return error ? null : code;
@@ -50,9 +59,9 @@ const EMAIL_COLORS = {
   primaryForeground: "#faf3dd",
 };
 
-// Para qué es el código: confirmar el correo al registrarse o eliminar la cuenta (quien ingresa con Google no tiene
-// contraseña para confirmarlo).
-export type CodePurpose = "verify" | "delete";
+// Para qué es el código: confirmar el correo al registrarse, eliminar la cuenta (quien ingresa con Google no tiene
+// contraseña para confirmarlo) o recuperar la contraseña.
+export type CodePurpose = "verify" | "delete" | "recovery";
 
 const EMAIL_TEXTS: Record<CodePurpose, { subject: string; title: string; intro: string; ignore: string }> = {
   verify: {
@@ -67,6 +76,12 @@ const EMAIL_TEXTS: Record<CodePurpose, { subject: string; title: string; intro: 
     intro: "Usa este código para confirmar que quieres eliminar tu cuenta de Libtual:",
     ignore: "Si no pediste eliminar tu cuenta, ignora este correo: tu cuenta sigue igual.",
   },
+  recovery: {
+    subject: "Código para recuperar tu contraseña - Libtual",
+    title: "Recupera tu contraseña",
+    intro: "Usa este código para elegir una contraseña nueva:",
+    ignore: "Si no pediste cambiar tu contraseña, ignora este correo: tu contraseña sigue igual.",
+  },
 };
 
 export function codeEmail(code: string, purpose: CodePurpose = "verify") {
@@ -79,15 +94,51 @@ export function codeEmail(code: string, purpose: CodePurpose = "verify") {
 Vence en ${CODE_MINUTES} minutos.
 
 ${t.ignore}`,
-    // Tablas y estilos en línea: es lo que respetan todos los clientes de correo.
-    html: `<!DOCTYPE html>
+    html: emailHtml(
+      t.subject,
+      t.title,
+      `<p style="margin:0;font-size:16px;line-height:24px;color:${c.ink};">${t.intro}</p>
+      <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:24px 0;">
+        <tr><td style="background-color:${c.primary};border-radius:12px;padding:12px 24px;font-size:36px;line-height:44px;font-weight:bold;letter-spacing:8px;color:${c.primaryForeground};">${code}</td></tr>
+      </table>
+      <p style="margin:0 0 24px;font-size:16px;line-height:24px;color:${c.ink};">Vence en ${CODE_MINUTES} minutos.</p>`,
+      t.ignore,
+    ),
+  };
+}
+
+// Aviso para quien pide recuperar la contraseña de una cuenta que solo usa Google: no tiene contraseña que recuperar.
+export function accountUsesGoogleEmail() {
+  const c = EMAIL_COLORS;
+  const subject = "Cómo ingresar a Libtual";
+  const body =
+    "Pediste recuperar tu contraseña, pero tu cuenta de Libtual usa Google para ingresar y no tiene contraseña.";
+  const ignore = "Si no lo pediste tú, ignora este correo.";
+  return {
+    subject,
+    text: `${body} Entra en libtual.com/ingresar y elige "Continuar con Google".
+
+${ignore}`,
+    html: emailHtml(
+      subject,
+      "Tu cuenta usa Google",
+      `<p style="margin:0 0 24px;font-size:16px;line-height:24px;color:${c.ink};">${body} Entra en libtual.com/ingresar y elige <strong>Continuar con Google</strong>.</p>`,
+      ignore,
+    ),
+  };
+}
+
+// Plantilla común de los correos. Tablas y estilos en línea: es lo que respetan todos los clientes de correo.
+function emailHtml(subject: string, title: string, body: string, ignore: string) {
+  const c = EMAIL_COLORS;
+  return `<!DOCTYPE html>
 <html lang="es">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light">
 <meta name="supported-color-schemes" content="light">
-<title>${t.subject}</title>
+<title>${subject}</title>
 </head>
 <body style="margin:0;padding:0;background-color:${c.background};">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:${c.background};">
@@ -95,26 +146,21 @@ ${t.ignore}`,
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:480px;font-family:Arial,Helvetica,sans-serif;color:${c.ink};">
     <tr><td style="background-color:${c.header};border-bottom:2px solid ${c.accent};border-radius:16px 16px 0 0;padding:16px 24px;font-size:22px;font-weight:bold;color:${c.ink};">Libtual</td></tr>
     <tr><td style="background-color:${c.card};border-radius:0 0 16px 16px;padding:32px 24px;">
-      <h1 style="margin:0 0 12px;font-size:24px;line-height:32px;color:${c.ink};">${t.title}</h1>
-      <p style="margin:0;font-size:16px;line-height:24px;color:${c.ink};">${t.intro}</p>
-      <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:24px 0;">
-        <tr><td style="background-color:${c.primary};border-radius:12px;padding:12px 24px;font-size:36px;line-height:44px;font-weight:bold;letter-spacing:8px;color:${c.primaryForeground};">${code}</td></tr>
-      </table>
-      <p style="margin:0 0 24px;font-size:16px;line-height:24px;color:${c.ink};">Vence en ${CODE_MINUTES} minutos.</p>
-      <p style="margin:0;padding-top:16px;border-top:1px solid ${c.accent};font-size:14px;line-height:20px;color:${c.ink};">${t.ignore}</p>
+      <h1 style="margin:0 0 12px;font-size:24px;line-height:32px;color:${c.ink};">${title}</h1>
+      ${body}
+      <p style="margin:0;padding-top:16px;border-top:1px solid ${c.accent};font-size:14px;line-height:20px;color:${c.ink};">${ignore}</p>
     </td></tr>
   </table>
 </td></tr>
 </table>
 </body>
-</html>`,
-  };
+</html>`;
 }
 
 // Genera, guarda y envía un código. Devuelve si el correo salió. Si no salió, el código se borra: así no cuenta la
 // espera para pedir otro.
-export async function issueAndSendCode(admin: SupabaseClient, userId: string, email: string, purpose?: CodePurpose): Promise<boolean> {
-  const code = await issueCode(admin, userId);
+export async function issueAndSendCode(admin: SupabaseClient, userId: string, email: string, purpose: CodePurpose): Promise<boolean> {
+  const code = await issueCode(admin, userId, purpose);
   if (code === null) return false;
   if (await sendEmail({ to: email, ...codeEmail(code, purpose) })) return true;
   await deleteCode(admin, userId);
@@ -125,10 +171,21 @@ export type CodeCheck = "ok" | "wrong" | "expired" | "locked" | "missing" | "err
 
 // Revisa el código escrito. Un intento fallido suma uno; al llegar a MAX_ATTEMPTS hay que pedir otro código.
 // Con "ok" la fila se conserva: se borra después de confirmar el correo, para no perder el código si eso falla.
-export async function checkCode(admin: SupabaseClient, userId: string, input: string, now = new Date()): Promise<CodeCheck> {
-  const { data, error } = await admin.from("email_otps").select("code, attempts, expires_at").eq("user_id", userId).maybeSingle();
+// Un código pedido para otra cosa cuenta como si no hubiera código (y no suma intentos).
+export async function checkCode(
+  admin: SupabaseClient,
+  userId: string,
+  input: string,
+  purpose: CodePurpose,
+  now = new Date(),
+): Promise<CodeCheck> {
+  const { data, error } = await admin
+    .from("email_otps")
+    .select("code, attempts, expires_at, purpose")
+    .eq("user_id", userId)
+    .maybeSingle();
   if (error) return "error";
-  if (!data) return "missing";
+  if (!data || data.purpose !== purpose) return "missing";
   if (data.attempts >= MAX_ATTEMPTS) return "locked";
   if (new Date(data.expires_at) <= now) return "expired";
   if (data.code === input) return "ok";
