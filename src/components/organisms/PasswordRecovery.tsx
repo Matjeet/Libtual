@@ -71,13 +71,16 @@ function RecoveryDialog({ initialEmail, onClosed }: { initialEmail: string; onCl
     });
   }
 
+  // stopPropagation: los eventos de React cruzan el portal, y sin esto el envío llegaría también al formulario del login.
   function submitEmail(event: FormEvent) {
     event.preventDefault();
+    event.stopPropagation();
     if (email.trim()) sendCode(false);
   }
 
   function submitCode(event: FormEvent) {
     event.preventDefault();
+    event.stopPropagation();
     const code = digits.join("");
     if (code.length !== CODE_LENGTH || expired) return;
     // Con el código correcto la acción redirige (a /nueva-contrasena o a /registro); solo vuelve si hubo un error.
