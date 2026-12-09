@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, useTransition, type FormEvent } from "react";
+import { useEffect, useRef, useState, useTransition, type FormEvent } from "react";
 import { Button } from "@/components/atoms/Button";
 import { CODE_LENGTH, CodeInput, EMPTY_CODE } from "@/components/molecules/CodeInput";
 import { CodeTimer, useSecondsLeft } from "@/components/molecules/CodeTimer";
@@ -29,18 +29,24 @@ export function ChangePassword({ email }: { email: string }) {
   const [pending, startTransition] = useTransition();
   const [sending, startSending] = useTransition();
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const passwordStepRef = useRef<HTMLDivElement>(null);
 
   const close = () => dialogRef.current?.close();
+
+  // Al pasar al formulario, el botón enfocado (Continuar) desaparece: el foco va a la contraseña nueva.
+  useEffect(() => {
+    if (step === "password") passwordStepRef.current?.querySelector("input")?.focus();
+  }, [step]);
 
   // El código se pide al pulsar (no en un efecto, que en desarrollo correría dos veces y chocaría con la espera).
   function sendCode(again: boolean) {
     startSending(async () => {
       const result = await sendChangeCode();
       if (result.expiresAt !== undefined) setExpiresAt(result.expiresAt);
-      if (result.sent) {
-        setDigits(EMPTY_CODE);
-        setResendAt(new Date(Date.now() + RESEND_SECONDS * 1000).toISOString());
-      }
+      if (result.sent) setDigits(EMPTY_CODE);
+      // Con un código enviado se esperan 60 s; si el servidor frenó el pedido, lo que él diga.
+      const wait = result.sent ? RESEND_SECONDS : result.wait;
+      if (wait) setResendAt(new Date(Date.now() + wait * 1000).toISOString());
       setError(result.error);
       setNotice(result.sent && again ? "Te enviamos un código nuevo." : undefined);
     });
@@ -81,6 +87,8 @@ export function ChangePassword({ email }: { email: string }) {
         ref={dialogRef}
         aria-labelledby="change-password-title"
         onCancel={(event) => pending && event.preventDefault()}
+        // Al cerrar se desmonta el formulario: lo escrito en él no queda en la página.
+        onClose={() => setStep("code")}
         // Hasta 375 px el modal ocupa todo el ancho con menos padding: así caben las seis casillas del código (6 × 44 px).
         className="m-auto w-full max-w-md rounded-2xl bg-card p-4 min-[375px]:w-[calc(100%-2rem)] min-[375px]:p-6 text-foreground shadow-xl backdrop:bg-black/40 backdrop:backdrop-blur-sm"
       >
@@ -90,10 +98,13 @@ export function ChangePassword({ email }: { email: string }) {
 
         {step === "code" && (
           <form onSubmit={submitCode} noValidate>
-            <p className="mt-2 break-words text-foreground/80">
-              {sending && expiresAt === null ? "Te estamos enviando un código a " : "Te enviamos un código de 6 dígitos a "}
-              <strong className="font-semibold text-foreground">{email}</strong>.
-            </p>
+            {/* Solo se dice que se envió cuando hay un código; si el envío falló, el error lo explica abajo. */}
+            {(sending || expiresAt !== null) && (
+              <p className="mt-2 break-words text-foreground/80">
+                {expiresAt === null ? "Te estamos enviando un código a " : "Te enviamos un código de 6 dígitos a "}
+                <strong className="font-semibold text-foreground">{email}</strong>.
+              </p>
+            )}
             <fieldset className="mt-4 flex flex-col gap-1.5">
               <legend className="sr-only">Código para cambiar la contraseña</legend>
               <CodeInput
@@ -118,10 +129,11 @@ export function ChangePassword({ email }: { email: string }) {
               </Button>
             </div>
             <div className="mt-4 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
-              <Button variant="ghost" onClick={close} disabled={pending}>
+              {/* También mientras se envía: si se cerrara y reabriera, la respuesta vieja pisaría a la nueva. */}
+              <Button variant="ghost" onClick={close} disabled={pending || sending}>
                 Cancelar
               </Button>
-              <Button type="submit" disabled={digits.join("").length !== CODE_LENGTH || expired || pending || sending}>
+              <Button type="submit" disabled={digits.join("").length !== CODE_LENGTH || expiresAt === null || expired || pending || sending}>
                 {pending ? "Revisando..." : "Continuar"}
               </Button>
             </div>
@@ -129,7 +141,7 @@ export function ChangePassword({ email }: { email: string }) {
         )}
 
         {step === "password" && (
-          <div className="mt-4">
+          <div ref={passwordStepRef} className="mt-4">
             <NewPasswordForm onCancel={close} />
           </div>
         )}
