@@ -39,7 +39,7 @@ export async function setNewPassword(_prev: NewPasswordState, formData: FormData
   // Si falla, la contraseña ya cambió y no tiene sentido detener el ingreso, pero las otras sesiones siguen abiertas:
   // queda en los logs del servidor para revisarlo.
   if (!(await revokeSessions(admin, user.userId))) {
-    console.error(`No se pudieron cerrar las sesiones del usuario ${user.userId} al recuperar su contraseña.`);
+    console.error(`No se pudieron cerrar las sesiones del usuario ${user.userId} al cambiar su contraseña.`);
   }
 
   const supabase = await createClient();

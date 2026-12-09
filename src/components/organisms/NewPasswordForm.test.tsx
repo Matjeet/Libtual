@@ -17,6 +17,18 @@ beforeEach(() => {
 });
 
 describe("NewPasswordForm", () => {
+  test("con onCancel muestra Cancelar y lo llama; sin él no aparece", async () => {
+    const user = userEvent.setup();
+    const onCancel = vi.fn();
+    const { unmount } = render(<NewPasswordForm onCancel={onCancel} />);
+    await user.click(screen.getByRole("button", { name: "Cancelar" }));
+    expect(onCancel).toHaveBeenCalledOnce();
+    expect(setNewPassword).not.toHaveBeenCalled();
+    unmount();
+    render(<NewPasswordForm />);
+    expect(screen.queryByRole("button", { name: "Cancelar" })).not.toBeInTheDocument();
+  });
+
   test("muestra los requisitos al enfocar la contraseña nueva", async () => {
     const user = userEvent.setup();
     render(<NewPasswordForm />);
