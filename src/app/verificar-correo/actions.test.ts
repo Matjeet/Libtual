@@ -60,7 +60,7 @@ describe("verifyEmail (server action)", () => {
   test("código correcto: confirma el correo, borra el código, inicia sesión y lleva a /inicio", async () => {
     await expect(verifyEmail({}, form(" 123456 "))).rejects.toThrow("NEXT_REDIRECT:/inicio");
 
-    expect(verification.checkCode).toHaveBeenCalledWith(expect.anything(), USER, "123456");
+    expect(verification.checkCode).toHaveBeenCalledWith(expect.anything(), USER, "123456", "verify");
     expect(auth.updateUserById).toHaveBeenCalledWith(USER, { email_confirm: true });
     expect(verification.deleteCode).toHaveBeenCalledWith(expect.anything(), USER);
     expect(verification.clearPendingUser).toHaveBeenCalled();
@@ -108,7 +108,7 @@ describe("verifyEmail (server action)", () => {
 describe("resendCode (server action)", () => {
   test("envía un código nuevo al correo del usuario y devuelve su vencimiento", async () => {
     expect(await resendCode()).toEqual({ message: "Te enviamos un código nuevo.", expiresAt: "2026-12-06T12:15:00.000Z" });
-    expect(verification.issueAndSendCode).toHaveBeenCalledWith(expect.anything(), USER, "ana@correo.com");
+    expect(verification.issueAndSendCode).toHaveBeenCalledWith(expect.anything(), USER, "ana@correo.com", "verify");
   });
 
   test("antes de un minuto pide esperar", async () => {

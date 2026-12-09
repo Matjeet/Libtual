@@ -147,7 +147,7 @@ describe("sendDeleteCode", () => {
 describe("deleteAccountWithCode", () => {
   test("con el código correcto elimina el usuario", async () => {
     expect(await deleteAccountWithCode("123456")).toEqual({ deleted: true });
-    expect(codes.checkCode).toHaveBeenCalledWith(expect.anything(), "user-1", "123456");
+    expect(codes.checkCode).toHaveBeenCalledWith(expect.anything(), "user-1", "123456", "delete");
     expect(deleteUser).toHaveBeenCalledWith("user-1");
   });
 

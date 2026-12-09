@@ -41,8 +41,8 @@ export default function PrivacyPage() {
             completar tu perfil.
           </li>
           <li>
-            <strong>Códigos de confirmación:</strong> un código de 6 dígitos que te enviamos para confirmar tu correo (al registrarte o si ingresas sin haberlo confirmado) o, si ingresas con
-            Google, para confirmar que quieres eliminar tu cuenta. Vence a los 15 minutos y se borra en cuanto lo usas.
+            <strong>Códigos de confirmación:</strong> un código de 6 dígitos que te enviamos para confirmar tu correo (al registrarte o si ingresas sin haberlo confirmado),
+            para recuperar tu contraseña o, si ingresas con Google, para confirmar que quieres eliminar tu cuenta. Vence a los 15 minutos y se borra en cuanto lo usas.
           </li>
           <li>
             <strong>Lo que guardas en tu librería:</strong> tus libros (título, autor, año, páginas, género, estado de lectura, comentario, cita, colores y
@@ -50,7 +50,7 @@ export default function PrivacyPage() {
           </li>
           <li>
             <strong>En tu dispositivo:</strong> cookies de inicio de sesión, para que no tengas que ingresar en cada visita. Se borran al cerrar sesión; si no
-            la cierras, pueden durar hasta 400 días. Mientras confirmas tu correo usamos otra cookie, que se borra al confirmarlo o al día siguiente. El tema que eliges (claro u oscuro) se guarda en el almacenamiento de tu navegador. No usamos cookies de
+            la cierras, pueden durar hasta 400 días. Mientras confirmas tu correo usamos otra cookie, que se borra al confirmarlo o al día siguiente. Mientras recuperas tu contraseña usamos otra, que se borra al elegir la nueva o cuando vence el código. El tema que eliges (claro u oscuro) se guarda en el almacenamiento de tu navegador. No usamos cookies de
             publicidad ni de analítica.
           </li>
           <li>

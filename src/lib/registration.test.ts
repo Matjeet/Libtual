@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "vitest";
-import { PASSWORD_RULES, validateAll, validateField, type Country, type RegisterValues } from "./registration.ts";
+import { confirmPasswordError, PASSWORD_RULES, validateAll, validateField, type Country, type RegisterValues } from "./registration.ts";
 
 const TODAY = "2026-11-07";
 const colombia: Country = { code: "CO", name: "Colombia", adultAge: 18 };
@@ -74,4 +74,10 @@ test("sin país, exige la edad mínima de los países habilitados", () => {
 
 test("país fuera de la lista", () => {
   assert.equal(validateField("country", { ...valid, country: "ES" }, { today: TODAY }), "Selecciona un país de la lista.");
+});
+
+test("confirmación de la contraseña", () => {
+  assert.equal(confirmPasswordError("Clave#2026", ""), "Confirma tu contraseña.");
+  assert.equal(confirmPasswordError("Clave#2026", "Clave#2025"), "Las contraseñas no coinciden.");
+  assert.equal(confirmPasswordError("Clave#2026", "Clave#2026"), undefined);
 });

@@ -118,7 +118,7 @@ export async function deleteAccountWithCode(code: string): Promise<DeleteAccount
   if (!userId) return { error: SESSION_ENDED };
 
   const admin = createAdminClient();
-  const result = await checkCode(admin, userId, code);
+  const result = await checkCode(admin, userId, code, "delete");
   if (result !== "ok") return { error: CODE_ERRORS[result] };
 
   // Borra el usuario de Auth: el perfil, los libros, los cuadros y el código se borran en cascada.

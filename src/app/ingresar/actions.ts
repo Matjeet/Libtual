@@ -41,7 +41,7 @@ async function continueVerification(email: string): Promise<LoginState> {
   const { data: profile } = await admin.from("profiles").select("id").eq("email", email).maybeSingle();
   if (!profile) return { error: "Confirma tu correo antes de ingresar." };
 
-  if ((await resendWait(admin, profile.id)) === 0) await issueAndSendCode(admin, profile.id, email);
+  if ((await resendWait(admin, profile.id)) === 0) await issueAndSendCode(admin, profile.id, email, "verify");
   await setPendingUser(profile.id);
   redirect("/verificar-correo");
 }

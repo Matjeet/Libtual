@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { AuthNotice } from "@/components/molecules/AuthNotice";
 import { GoogleButton } from "@/components/molecules/GoogleButton";
 import { RegisterForm } from "@/components/organisms/RegisterForm";
 import { RegisterFormSkeleton } from "@/components/organisms/RegisterFormSkeleton";
@@ -14,7 +15,9 @@ export const metadata: Metadata = pageMetadata({
   path: "/registro",
 });
 
-export default function RegisterPage() {
+type RegisterPageProps = { searchParams: Promise<{ aviso?: string | string[] }> };
+
+export default function RegisterPage({ searchParams }: RegisterPageProps) {
   return (
     <AuthTemplate
       title="Crea tu cuenta"
@@ -24,11 +27,25 @@ export default function RegisterPage() {
       showSignIn
     >
       {/* Los errores del ingreso con Google se muestran en /ingresar. */}
-      <GoogleButton />
+      <Suspense fallback={<GoogleButton />}>
+        <NoticeSection searchParams={searchParams} />
+      </Suspense>
       <Suspense fallback={<RegisterFormSkeleton />}>
         <RegisterSection />
       </Suspense>
     </AuthTemplate>
+  );
+}
+
+// El aviso se decide en el servidor, como en /ingresar. aviso=sin-confirmar: se borró una cuenta sin confirmar al
+// recuperar su contraseña.
+async function NoticeSection({ searchParams }: RegisterPageProps) {
+  const { aviso } = await searchParams;
+  return (
+    <>
+      <AuthNotice value={aviso} accept="sin-confirmar" />
+      <GoogleButton />
+    </>
   );
 }
 

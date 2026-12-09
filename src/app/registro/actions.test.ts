@@ -75,7 +75,7 @@ describe("register (server action)", () => {
       email_confirm: false,
       user_metadata: { username: "ana_23", country: "CO", birth_date: yearsAgo(30), terms_accepted: true, privacy_accepted: true },
     });
-    expect(verification.issueAndSendCode).toHaveBeenCalledWith(expect.anything(), user.id, "ana@correo.com");
+    expect(verification.issueAndSendCode).toHaveBeenCalledWith(expect.anything(), user.id, "ana@correo.com", "verify");
     expect(verification.setPendingUser).toHaveBeenCalledWith(user.id);
   });
 

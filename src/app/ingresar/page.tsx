@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
+import { AuthNotice } from "@/components/molecules/AuthNotice";
 import { GoogleButton } from "@/components/molecules/GoogleButton";
 import { RotatingText } from "@/components/molecules/RotatingText";
 import { LoginForm } from "@/components/organisms/LoginForm";
@@ -21,7 +22,7 @@ const LOGIN_PHRASES = [
   "Cada libro que lees cuenta una historia. Guárdala en tu librería.",
 ] as const;
 
-type LoginPageProps = { searchParams: Promise<{ error?: string | string[] }> };
+type LoginPageProps = { searchParams: Promise<{ error?: string | string[]; aviso?: string | string[] }> };
 
 export default function LoginPage({ searchParams }: LoginPageProps) {
   return (
@@ -45,9 +46,14 @@ export default function LoginPage({ searchParams }: LoginPageProps) {
   );
 }
 
-// El aviso de error se decide en el servidor (no con useSearchParams en el cliente): llega en la misma respuesta, antes
-// de que se pinte la página, y el formulario no salta al hidratar.
+// Los avisos se deciden en el servidor (no con useSearchParams en el cliente): llegan en la misma respuesta, antes de
+// que se pinte la página, y el formulario no salta al hidratar. aviso=contrasena: la contraseña cambió al recuperarla.
 async function GoogleSection({ searchParams }: Pick<LoginPageProps, "searchParams">) {
-  const { error } = await searchParams;
-  return <GoogleButton error={error === "google"} />;
+  const { error, aviso } = await searchParams;
+  return (
+    <>
+      <AuthNotice value={aviso} accept="contrasena" />
+      <GoogleButton error={error === "google"} />
+    </>
+  );
 }
