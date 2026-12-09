@@ -11,7 +11,12 @@ vi.mock("@/lib/supabase/server", () => ({
   }),
 }));
 const rpc = vi.hoisted(() => vi.fn());
-const admin = vi.hoisted(() => ({ rpc }));
+// Último pedido registrado en recovery_requests (lo que usa la reserva para la espera de 60 s).
+const lastRequest = vi.hoisted(() => ({ value: { data: null as { sent_at: string } | null, error: null as unknown } }));
+const admin = vi.hoisted(() => ({
+  rpc,
+  from: () => ({ select: () => ({ eq: () => ({ maybeSingle: async () => lastRequest.value }) }) }),
+}));
 vi.mock("@/lib/supabase/admin", () => ({ createAdminClient: () => admin }));
 const codes = vi.hoisted(() => ({ checkCode: vi.fn(), codeExpiresAt: vi.fn(), issueAndSendCode: vi.fn(), resendWait: vi.fn() }));
 vi.mock("@/lib/email-verification", async (importOriginal) => ({
@@ -31,6 +36,7 @@ const SEND_ERROR = { error: "No pudimos enviar el código. Intenta de nuevo en u
 beforeEach(() => {
   session.userId = "u1";
   rpc.mockReset().mockResolvedValue({ data: true, error: null });
+  lastRequest.value = { data: null, error: null };
   codes.checkCode.mockReset().mockResolvedValue("ok");
   codes.codeExpiresAt.mockReset().mockResolvedValue(EXPIRES);
   codes.issueAndSendCode.mockReset().mockResolvedValue(true);
@@ -61,17 +67,33 @@ describe("sendChangeCode", () => {
     expect(codes.issueAndSendCode).toHaveBeenCalledWith(admin, "u1", "ana@correo.com", "recovery", "change");
   });
 
-  test("antes de los 60 s: dice cuánto falta y devuelve el vencimiento del código vigente", async () => {
+  const secondsAgo = (seconds: number) => new Date(Date.now() - seconds * 1000).toISOString();
+
+  test("antes de los 60 s con un código vigente: devuelve la espera y su vencimiento, sin error", async () => {
     rpc.mockResolvedValue({ data: false, error: null });
-    codes.resendWait.mockResolvedValue(42);
-    expect(await sendChangeCode()).toEqual({ error: "Espera 42 segundos para pedir otro código.", expiresAt: EXPIRES });
+    lastRequest.value = { data: { sent_at: secondsAgo(18) }, error: null };
+    expect(await sendChangeCode()).toEqual({ wait: 42, expiresAt: EXPIRES });
     expect(codes.issueAndSendCode).not.toHaveBeenCalled();
+  });
+
+  test("antes de los 60 s sin código (el envío anterior falló o ya se usó): dice cuánto esperar", async () => {
+    rpc.mockResolvedValue({ data: false, error: null });
+    lastRequest.value = { data: { sent_at: secondsAgo(18) }, error: null };
+    codes.codeExpiresAt.mockResolvedValue(null);
+    expect(await sendChangeCode()).toEqual({ wait: 42, error: "Espera 42 segundos para pedir otro código." });
   });
 
   test("con el tope del día: pide intentar mañana", async () => {
     rpc.mockResolvedValue({ data: false, error: null });
+    lastRequest.value = { data: { sent_at: secondsAgo(120) }, error: null };
     expect(await sendChangeCode()).toEqual({ error: "Ya pediste muchos códigos hoy. Intenta de nuevo mañana." });
     expect(codes.issueAndSendCode).not.toHaveBeenCalled();
+  });
+
+  test("si la cuenta del correo no es la de la sesión: no envía", async () => {
+    recovery.findRecoveryAccount.mockResolvedValue({ id: "otra", hasPassword: true, confirmed: true });
+    expect(await sendChangeCode()).toEqual({ error: "Tu cuenta no tiene contraseña." });
+    expect(rpc).not.toHaveBeenCalled();
   });
 
   test("si falla la reserva o el envío: error general", async () => {

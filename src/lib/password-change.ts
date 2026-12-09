@@ -1,6 +1,6 @@
 "use server";
 
-import { checkCode, codeExpiresAt, issueAndSendCode, RESEND_SECONDS, resendWait } from "@/lib/email-verification";
+import { checkCode, codeExpiresAt, issueAndSendCode, RESEND_SECONDS } from "@/lib/email-verification";
 import { createRecoveryToken, findRecoveryAccount, RECOVERY_DAILY_LIMIT, setRecoveryCookie } from "@/lib/password-recovery";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
@@ -19,13 +19,14 @@ async function sessionUser() {
   return userId && email ? { userId, email: String(email) } : null;
 }
 
-export async function sendChangeCode(): Promise<{ sent?: true; error?: string; expiresAt?: string }> {
+// wait: segundos que faltan para poder pedir otro código (el modal los muestra en "Pide un código nuevo").
+export async function sendChangeCode(): Promise<{ sent?: true; wait?: number; error?: string; expiresAt?: string }> {
   const user = await sessionUser();
   if (!user) return { error: SESSION_ENDED };
 
   const admin = createAdminClient();
   const account = await findRecoveryAccount(admin, user.email);
-  if (!account?.hasPassword) return { error: "Tu cuenta no tiene contraseña." };
+  if (!account?.hasPassword || account.id !== user.userId) return { error: "Tu cuenta no tiene contraseña." };
 
   // Comparte con la recuperación la espera de 60 s y el tope diario, reservados de forma atómica.
   const { data: claimed, error } = await admin.rpc("claim_recovery_request", {
@@ -35,9 +36,15 @@ export async function sendChangeCode(): Promise<{ sent?: true; error?: string; e
   });
   if (error) return { error: "No pudimos enviar el código. Intenta de nuevo en un momento." };
   if (claimed !== true) {
-    const wait = await resendWait(admin, user.userId);
-    if (wait > 0) return { error: `Espera ${wait} segundos para pedir otro código.`, expiresAt: (await codeExpiresAt(admin, user.userId)) ?? undefined };
-    return { error: "Ya pediste muchos códigos hoy. Intenta de nuevo mañana." };
+    // La espera se mide con el último pedido (lo que usa la reserva), no con el código: si el envío falló, el código
+    // se borró pero el pedido cuenta igual.
+    const { data: last, error: readError } = await admin.from("recovery_requests").select("sent_at").eq("user_id", user.userId).maybeSingle();
+    if (readError || !last) return { error: "No pudimos enviar el código. Intenta de nuevo en un momento." };
+    const wait = Math.ceil(RESEND_SECONDS - (Date.now() - new Date(last.sent_at).getTime()) / 1000);
+    if (wait <= 0) return { error: "Ya pediste muchos códigos hoy. Intenta de nuevo mañana." };
+    // Con un código vigente no es un error: se usa ese (por ejemplo, al cerrar y volver a abrir el modal).
+    const expiresAt = await codeExpiresAt(admin, user.userId);
+    return expiresAt ? { wait, expiresAt } : { wait, error: `Espera ${wait} segundos para pedir otro código.` };
   }
 
   if (!(await issueAndSendCode(admin, user.userId, user.email, "recovery", "change"))) {
