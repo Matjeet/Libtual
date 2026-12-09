@@ -98,7 +98,9 @@ function RecoveryDialog({ initialEmail, onClosed }: { initialEmail: string; onCl
       onCancel={(event) => pending && event.preventDefault()}
       onClose={onClosed}
       // Hasta 375 px el modal ocupa todo el ancho con menos padding: así caben las seis casillas del código (6 × 44 px).
-      className="m-auto w-full max-w-md rounded-2xl bg-card p-4 min-[375px]:w-[calc(100%-2rem)] min-[375px]:p-6 text-foreground shadow-xl backdrop:bg-black/40 backdrop:backdrop-blur-sm"
+      // 2xl:[zoom:1.3]: el mismo zoom de <main> (MainTemplate). Por el portal el modal no está dentro de <main> y, sin
+      // esto, desde 2xl se vería un 30 % más chico que la página y que los demás modales.
+      className="m-auto w-full max-w-md rounded-2xl bg-card p-4 min-[375px]:w-[calc(100%-2rem)] min-[375px]:p-6 2xl:[zoom:1.3] text-foreground shadow-xl backdrop:bg-black/40 backdrop:backdrop-blur-sm"
     >
       {step === "email" && (
         <form onSubmit={submitEmail} noValidate>
