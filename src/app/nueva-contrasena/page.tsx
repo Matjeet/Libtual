@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 import { Suspense } from "react";
 import { NewPasswordForm } from "@/components/organisms/NewPasswordForm";
 import { NewPasswordFormSkeleton } from "@/components/organisms/NewPasswordFormSkeleton";
@@ -28,6 +29,8 @@ export default function NewPasswordPage() {
 
 // Solo llega aquí quien escribió el código de recuperación correcto (la cookie lo indica) y todavía no venció.
 async function NewPasswordSection() {
+  // El vencimiento se compara con la hora actual: esto se resuelve en cada request, no al prerenderizar.
+  await connection();
   const token = await getRecoveryToken();
   if (!token || !(await recoveryUserFromToken(createAdminClient(), token))) redirect("/ingresar");
   return <NewPasswordForm />;
