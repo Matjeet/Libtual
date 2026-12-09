@@ -12,14 +12,30 @@ export type NewPasswordState = {
   fieldErrors?: Partial<Record<"password" | "confirm", string>>;
 };
 
-// Guarda la contraseña nueva de quien escribió el código de recuperación correcto (lo indica la cookie), cierra todas
-// sus sesiones y abre una nueva.
+const PERMISSION_GONE = "El código ya no sirve. Cierra esta ventana y pide uno nuevo.";
+
+// Guarda la contraseña nueva de quien escribió el código correcto (lo indica la cookie), cierra todas sus sesiones y
+// abre una nueva. Sirve para recuperarla (sin sesión, en /nueva-contrasena) y para cambiarla (con sesión, en el modal
+// del perfil).
 export async function setNewPassword(_prev: NewPasswordState, formData: FormData): Promise<NewPasswordState> {
+  const supabase = await createClient();
+  const { data: auth } = await supabase.auth.getClaims();
+  const sessionUserId = auth?.claims?.sub;
+
   const token = await getRecoveryToken();
-  if (!token) redirect("/ingresar");
   const admin = createAdminClient();
-  const user = await recoveryUserFromToken(admin, token);
-  if (!user) redirect("/ingresar");
+  const user = token ? await recoveryUserFromToken(admin, token) : null;
+  // Sin permiso: en /nueva-contrasena se vuelve al login; en el modal (con sesión) se avisa, porque redirigir al login
+  // lo devolvería a /inicio sin decir que la contraseña no cambió.
+  if (!user) {
+    if (sessionUserId) return { error: PERMISSION_GONE };
+    redirect("/ingresar");
+  }
+  // Un permiso de otra cuenta (quedó de alguien que usó este navegador) no sirve con esta sesión.
+  if (sessionUserId && sessionUserId !== user.userId) {
+    await clearRecoveryCookie();
+    return { error: PERMISSION_GONE };
+  }
 
   const password = String(formData.get("password") ?? "");
   const confirm = String(formData.get("confirm") ?? "");
@@ -42,7 +58,6 @@ export async function setNewPassword(_prev: NewPasswordState, formData: FormData
     console.error(`No se pudieron cerrar las sesiones del usuario ${user.userId} al cambiar su contraseña.`);
   }
 
-  const supabase = await createClient();
   const { error: signInError } = await supabase.auth.signInWithPassword({ email: user.email, password });
   if (signInError) redirect("/ingresar?aviso=contrasena");
   redirect("/inicio");
