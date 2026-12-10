@@ -33,14 +33,14 @@ describe("portada", () => {
 });
 
 describe("portada: flecha y scroll", () => {
-  test("una flecha lleva a las funciones", () => {
-    render(<Home />);
-    expect(screen.getByRole("link", { name: "Ver qué puedes hacer en Libtual" })).toHaveAttribute("href", "#funciones");
+  test("una flecha lleva a la pantalla de funciones (su contenedor, no el título, que queda más abajo del punto de detención)", () => {
+    const { container } = render(<Home />);
+    expect(screen.getByRole("link", { name: "Ver qué puedes hacer en Libtual" })).toHaveAttribute("href", "#que-puedes-hacer");
+    expect(container.querySelector("#que-puedes-hacer")).toHaveAttribute("data-snap-features");
   });
 
   test("marca la primera pantalla y la tarjeta para la detención y el parallax", () => {
     const { container } = render(<Home />);
-    expect(container.querySelector("[data-home-scroll]")).not.toBeNull();
     const hero = container.querySelector('[data-parallax="hero"]');
     expect(hero).toContainElement(screen.getByRole("heading", { level: 1 }));
     expect(hero).toContainElement(screen.getByRole("link", { name: "Ver qué puedes hacer en Libtual" }));

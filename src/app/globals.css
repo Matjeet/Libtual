@@ -365,12 +365,15 @@ body {
 
 /*
  * Portada: el scroll se detiene en la primera pantalla, en la tarjeta de funciones (centrada) y en el pie de página
- * (Footer lleva snap-end). Solo donde está [data-home-scroll], así que las demás páginas no cambian. Si la tarjeta es
- * más alta que la pantalla (celulares), el navegador deja moverse libremente dentro de ella: el primer scroll la deja
- * arriba y se lee completa.
+ * (Footer lleva snap-end). Solo mientras HomeHero marca <html> con data-home-scroll, así que las demás páginas no
+ * cambian. Si la tarjeta es más alta que la pantalla (celulares), el navegador deja moverse libremente dentro de ella:
+ * el primer scroll la deja arriba y se lee completa. En pantallas de menos de 640 px de alto (celular horizontal) la
+ * primera pantalla no cabe: ahí no hay detención ni desvanecido del hero, para que "Comenzar" y la flecha se vean enteros.
  */
-html:has([data-home-scroll]) {
-  scroll-snap-type: y mandatory;
+@media (height >= 40rem) {
+  html[data-home-scroll] {
+    scroll-snap-type: y mandatory;
+  }
 }
 
 /* Detención del inicio: un marcador de alto 0 antes de la primera pantalla. Su margen lleva el punto al inicio de la
@@ -390,21 +393,24 @@ html:has([data-home-scroll]) {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  html:has([data-home-scroll]) {
+  html[data-home-scroll] {
     scroll-behavior: smooth;
   }
 
   /* Parallax: el hero baja más lento que la página y se desvanece mientras la tarjeta sube y aparece. Sin soporte de
      animaciones ligadas al scroll (Firefox) o con "reducir movimiento", no se anima nada. */
   @supports (animation-timeline: view()) {
-    [data-parallax="hero"] {
-      animation: home-hero-out linear both;
-      animation-timeline: scroll(root);
-      animation-range: 0 70vh;
+    /* El hero solo se desvanece donde hay detención (640 px de alto o más): en pantallas bajas no cabe y se recorre. */
+    @media (height >= 40rem) {
+      [data-parallax="hero"] {
+        animation: home-hero-out linear both;
+        animation-timeline: scroll(root);
+        animation-range: 0 70vh;
+      }
     }
 
     /* Desde 2xl el main tiene zoom 1.3 y el rango se multiplica por él: se divide para que el hero termine igual. */
-    @media (width >= 96rem) {
+    @media (width >= 96rem) and (height >= 40rem) {
       [data-parallax="hero"] {
         animation-range: 0 calc(70vh / 1.3);
       }
