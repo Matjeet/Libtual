@@ -16,6 +16,7 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y l
 ### Cambiado
 
 - Libtual ahora se presenta como tu estantería virtual en lugar de tu librería virtual: el título del sitio, la descripción, la imagen al compartir y los textos de la app hablan de "tu estantería".
+- La portada dice en su título principal que Libtual es una estantería virtual, explica al bajar qué puedes hacer (registrar lecturas, escribir tu opinión y tus citas, ordenar tu estantería y decorar tu habitación) e incluye datos estructurados para los buscadores. Ya no promete ver las estanterías de otros lectores, que todavía no existe.
 - La política de privacidad agrega a Google como proveedor (solo para quien ingresa con Google) y los datos que entrega.
 - Las seis casillas del código de verificación son un componente reutilizable (`CodeInput`).
 - Los términos y la política de privacidad mencionan la recuperación y el cambio de la contraseña con un código enviado al correo.
