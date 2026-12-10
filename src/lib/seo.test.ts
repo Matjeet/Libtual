@@ -17,7 +17,7 @@ describe("pageMetadata", () => {
   });
 
   test("la portada no define título (usa el del layout) y se comparte con el de la portada", () => {
-    const metadata = pageMetadata({ description: "Tu librería.", path: "/" });
+    const metadata = pageMetadata({ description: "Tu estantería.", path: "/" });
     expect(metadata).not.toHaveProperty("title");
     expect(metadata.openGraph).toMatchObject({ title: HOME_TITLE, url: "/" });
   });
