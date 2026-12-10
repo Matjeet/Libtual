@@ -6,6 +6,7 @@ import { BookshelfSkeleton } from "@/components/organisms/BookshelfSkeleton";
 import { RoomScene } from "@/components/organisms/RoomScene";
 import { RoomTemplate } from "@/components/templates/RoomTemplate";
 import { bookGenres, getUserBooks } from "@/lib/books";
+import { acceptedCurrentLegal } from "@/lib/legal";
 import { getPaintingImages } from "@/lib/paintings";
 import { createClient } from "@/lib/supabase/server";
 
@@ -28,12 +29,14 @@ async function AuthenticatedHome() {
   if (!data?.claims) redirect("/ingresar");
   const userId = data.claims.sub;
   const [{ data: profile, error: profileError }, paintings, books] = await Promise.all([
-    supabase.from("profiles").select("id").eq("id", userId).maybeSingle(),
+    supabase.from("profiles").select("id, terms_versions(is_current), privacy_versions(is_current)").eq("id", userId).maybeSingle(),
     getPaintingImages(supabase, userId),
     getUserBooks(supabase, userId),
   ]);
   // Quien ingresó con Google todavía no tiene perfil hasta completar sus datos.
   if (!profile && !profileError) redirect("/completar-perfil");
+  // Quien aceptó una versión anterior de los términos o de la privacidad acepta las nuevas antes de seguir.
+  if (profile && !acceptedCurrentLegal(profile)) redirect("/aceptar-documentos");
 
   return (
     <RoomScene paintings={paintings} genres={bookGenres(books)}>
