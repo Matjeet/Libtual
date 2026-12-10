@@ -45,5 +45,8 @@ describe("portada: flecha y scroll", () => {
     expect(hero).toContainElement(screen.getByRole("heading", { level: 1 }));
     expect(hero).toContainElement(screen.getByRole("link", { name: "Ver qué puedes hacer en Libtual" }));
     expect(container.querySelector('[data-parallax="features"]')).toContainElement(screen.getByRole("heading", { level: 2 }));
+    // Los puntos de detención van fuera de lo que se anima: el inicio antes del hero y la tarjeta en su contenedor.
+    expect(container.querySelector("[data-snap-start]")?.closest("[data-parallax]")).toBeNull();
+    expect(container.querySelector("[data-snap-features]")).toContainElement(container.querySelector('[data-parallax="features"]') as HTMLElement);
   });
 });

@@ -14,6 +14,9 @@ export default function Home() {
     <MainTemplate showSignIn>
       {/* Datos estructurados (JSON-LD): Libtual como sitio y aplicación web gratuita. homeJsonLd ya escapa el <. */}
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: homeJsonLd() }} />
+      {/* Puntos de detención del scroll (ver globals.css): el inicio de la página y, más abajo, la pantalla de funciones. Van
+          en elementos que no se animan: Chrome calcula la detención con la posición ya movida por el parallax. */}
+      <span data-snap-start aria-hidden="true" />
       {/* Primera pantalla: el hero y, al pie, la flecha hacia las funciones. El alto mínimo es el de la pantalla menos el
           header (65 px) y el padding superior del main. Desde 2xl el main tiene zoom 1.3 (y el header mide 84.5 px), así
           que el alto se divide entre 1.3. data-home-scroll y data-parallax activan en globals.css la detención del scroll
@@ -44,7 +47,8 @@ export default function Home() {
             </Link>
           </div>
           <BrandPanel
-            className="hidden lg:flex"
+            // En pantallas bajas (menos de 640 px de alto) el panel es más bajo, para que la flecha quepa en la primera pantalla.
+          className="hidden lg:flex [@media(height<40rem)]:min-h-[22rem]"
             title="¡Empieza a armar tu estantería!"
             description="Crea tu cuenta y llena tus estantes con tus libros favoritos."
           />
@@ -68,7 +72,12 @@ export default function Home() {
           </svg>
         </a>
       </div>
-      <div className="mt-12 lg:mt-16">
+      {/* Una pantalla bajo el header (scroll-pt-17; desde 2xl scroll-pt-22 y el zoom 1.3 del main) con la tarjeta
+          centrada: al detenerse aquí, la tarjeta queda en el centro. */}
+      <div
+        data-snap-features
+        className="mt-12 flex min-h-[calc(100svh-4.25rem)] flex-col justify-center lg:mt-16 2xl:min-h-[calc((100svh-5.5rem)/1.3)]"
+      >
         <HomeFeatures />
       </div>
     </MainTemplate>
