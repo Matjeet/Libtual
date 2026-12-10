@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { beforeEach, describe, expect, test, vi } from "vitest";
-import { completeProfile } from "./actions";
+import { completeProfile, discardIncompleteAccount } from "./actions";
 
 // Supabase simulado: sesión, país, perfil existente y los RPC.
 const db = vi.hoisted(() => ({
@@ -8,16 +8,20 @@ const db = vi.hoisted(() => ({
   country: null as { code: string; name: string; adult_age: number } | null,
   profile: null as { id: string } | null,
   rpc: vi.fn(),
+  signOut: vi.fn(),
+  deleteUser: vi.fn(),
 }));
 vi.mock("@/lib/supabase/server", () => ({
   createClient: async () => ({
-    auth: { getClaims: async () => ({ data: db.userId ? { claims: { sub: db.userId } } : null }) },
+    auth: { getClaims: async () => ({ data: db.userId ? { claims: { sub: db.userId } } : null }), signOut: db.signOut },
     from: (table: string) => ({
       select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: table === "countries" ? db.country : db.profile }) }) }),
     }),
     rpc: db.rpc,
   }),
 }));
+vi.mock("@/lib/supabase/admin", () => ({ createAdminClient: () => ({ auth: { admin: { deleteUser: db.deleteUser } } }) }));
+vi.mock("@/lib/password-recovery", () => ({ clearRecoveryCookie: async () => {} }));
 
 const redirect = vi.hoisted(() =>
   vi.fn((url: string) => {
@@ -44,6 +48,8 @@ beforeEach(() => {
   db.country = { code: "CO", name: "Colombia", adult_age: 18 };
   db.profile = null;
   db.rpc.mockReset().mockResolvedValue({ data: true, error: null });
+  db.signOut.mockReset().mockResolvedValue({ error: null });
+  db.deleteUser.mockReset().mockResolvedValue({ error: null });
   redirect.mockClear();
 });
 
@@ -91,5 +97,26 @@ describe("completeProfile (server action)", () => {
   test("sin sesión lleva a ingresar", async () => {
     db.userId = undefined;
     await expect(completeProfile({}, form())).rejects.toThrow("NEXT_REDIRECT:/ingresar");
+  });
+});
+
+describe("discardIncompleteAccount (Usar otra cuenta)", () => {
+  test("sin perfil, borra la cuenta de Google sin terminar, cierra la sesión y lleva a la raíz", async () => {
+    await expect(discardIncompleteAccount()).rejects.toThrow("NEXT_REDIRECT:/");
+    expect(db.deleteUser).toHaveBeenCalledWith("u1");
+    expect(db.signOut).toHaveBeenCalledWith({ scope: "local" });
+  });
+
+  test("con perfil no borra nada: solo cierra la sesión", async () => {
+    db.profile = { id: "u1" };
+    await expect(discardIncompleteAccount()).rejects.toThrow("NEXT_REDIRECT:/");
+    expect(db.deleteUser).not.toHaveBeenCalled();
+    expect(db.signOut).toHaveBeenCalled();
+  });
+
+  test("si no se puede borrar, igual cierra la sesión", async () => {
+    db.deleteUser.mockResolvedValue({ error: { message: "x" } });
+    await expect(discardIncompleteAccount()).rejects.toThrow("NEXT_REDIRECT:/");
+    expect(db.signOut).toHaveBeenCalled();
   });
 });
