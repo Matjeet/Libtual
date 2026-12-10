@@ -11,7 +11,7 @@ import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = pageMetadata({
   title: "Registro",
-  description: "Crea tu cuenta en Libtual y arma tu estantería virtual: guarda tus libros, marca qué estás leyendo y comparte tu opinión con otros lectores.",
+  description: "Crea tu cuenta en Libtual y arma tu estantería virtual: guarda tus libros, marca qué estás leyendo y escribe tu opinión de cada uno.",
   path: "/registro",
 });
 
