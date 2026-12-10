@@ -28,7 +28,8 @@ export async function proxy(request: NextRequest) {
   const isAuthenticated = Boolean(data?.claims);
   const { pathname } = request.nextUrl;
 
-  if (!isAuthenticated && (pathname.startsWith("/inicio") || pathname.startsWith("/completar-perfil"))) {
+  const signedInOnly = ["/inicio", "/completar-perfil", "/aceptar-documentos"];
+  if (!isAuthenticated && signedInOnly.some((path) => pathname.startsWith(path))) {
     return NextResponse.redirect(new URL("/ingresar", request.url));
   }
   // Con sesión, la entrada a la aplicación es /inicio: la raíz, el registro, el login, la confirmación del correo y la

@@ -2,7 +2,9 @@
 
 import { redirect } from "next/navigation";
 import type { RegisterState } from "@/app/registro/actions";
+import { signOut } from "@/lib/auth";
 import { validateAll, type Country, type ProfileField, type ProfileValues } from "@/lib/registration";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
 // Crea el perfil de quien ingresó con Google: mismas reglas que el registro, sin correo ni contraseña.
@@ -52,4 +54,24 @@ export async function completeProfile(_prev: RegisterState, formData: FormData):
   }
 
   redirect("/inicio");
+}
+
+// "Usar otra cuenta": quien ingresó con Google y no completó su perfil no aceptó los términos ni la privacidad, así que
+// su cuenta se borra con lo que entregó Google (la privacidad lo promete). Una cuenta con perfil nunca se borra aquí.
+export async function discardIncompleteAccount() {
+  const supabase = await createClient();
+  const { data: auth } = await supabase.auth.getClaims();
+  if (auth?.claims) {
+    const { data: profile, error } = await supabase.from("profiles").select("id").eq("id", auth.claims.sub).maybeSingle();
+    if (!profile && !error) {
+      const { error: deleteError } = await createAdminClient().auth.admin.deleteUser(auth.claims.sub);
+      // Las sesiones ya no existen en Supabase: basta con borrar las cookies. Si no se pudo borrar, lo hace la limpieza
+      // diaria a los 7 días.
+      if (!deleteError) {
+        await supabase.auth.signOut({ scope: "local" });
+        redirect("/");
+      }
+    }
+  }
+  await signOut();
 }

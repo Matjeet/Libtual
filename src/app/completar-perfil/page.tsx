@@ -5,7 +5,7 @@ import { Button } from "@/components/atoms/Button";
 import { RegisterForm } from "@/components/organisms/RegisterForm";
 import { RegisterFormSkeleton } from "@/components/organisms/RegisterFormSkeleton";
 import { AuthTemplate } from "@/components/templates/AuthTemplate";
-import { signOut } from "@/lib/auth";
+import { discardIncompleteAccount } from "./actions";
 import type { Country } from "@/lib/registration";
 import { createClient } from "@/lib/supabase/server";
 
@@ -23,8 +23,8 @@ export default function CompleteProfilePage() {
       <Suspense fallback={<RegisterFormSkeleton completeProfile />}>
         <CompleteProfileSection />
       </Suspense>
-      {/* Por si ingresó con una cuenta de Google que no quería usar. */}
-      <form action={signOut}>
+      {/* Por si ingresó con una cuenta de Google que no quería usar: esa cuenta sin terminar se borra. */}
+      <form action={discardIncompleteAccount}>
         <Button type="submit" variant="ghost">
           Usar otra cuenta
         </Button>
