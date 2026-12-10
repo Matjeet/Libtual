@@ -23,8 +23,8 @@ export default function Home() {
             a Libtual
           </h1>
           <p className="max-w-md text-lg text-foreground/80 lg:max-w-xl lg:text-xl">
-            Libtual es tu librería virtual: guarda los libros que has leído, los que estás leyendo y los que quieres leer.
-            Comparte tu opinión y descubre tu próximo favorito en las librerías de otros lectores.
+            Libtual es tu estantería virtual: guarda los libros que has leído, los que estás leyendo y los que quieres leer.
+            Comparte tu opinión y descubre tu próximo favorito en las estanterías de otros lectores.
           </p>
           <Link href="/registro" className={buttonClasses()}>
             Comenzar
@@ -32,7 +32,7 @@ export default function Home() {
         </div>
         <BrandPanel
           className="hidden lg:flex"
-          title="¡Empieza a armar tu librería!"
+          title="¡Empieza a armar tu estantería!"
           description="Crea tu cuenta y llena tus estantes con tus libros favoritos."
         />
       </section>

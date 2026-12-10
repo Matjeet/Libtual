@@ -11,7 +11,7 @@ import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = pageMetadata({
   title: "Registro",
-  description: "Crea tu cuenta en Libtual y arma tu librería virtual: guarda tus libros, marca qué estás leyendo y comparte tu opinión con otros lectores.",
+  description: "Crea tu cuenta en Libtual y arma tu estantería virtual: guarda tus libros, marca qué estás leyendo y comparte tu opinión con otros lectores.",
   path: "/registro",
 });
 
@@ -21,7 +21,7 @@ export default function RegisterPage({ searchParams }: RegisterPageProps) {
   return (
     <AuthTemplate
       title="Crea tu cuenta"
-      brandTitle="¡Fantástico! Estás a solo un paso de tener tu librería"
+      brandTitle="¡Fantástico! Estás a solo un paso de tener tu estantería"
       brandDescription="Crea tu cuenta para empezar."
       formSide="right"
       showSignIn
