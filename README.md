@@ -14,7 +14,7 @@
 - **Ordenar** los libros arrastrándolos, o con la pizarra por fecha y por género.
 - **Decorar tu habitación** con cuadros del mercado de arte.
 - **Elegir el tema** claro, oscuro o el del sistema.
-- **Ingresar con tu correo o con Google,** y recuperar tu contraseña con un código que llega a tu correo.
+- **Ingresar con tu correo o con Google,** y recuperar o cambiar tu contraseña con un código que llega a tu correo.
 
 Las novedades de cada versión están en el [CHANGELOG](CHANGELOG.md).
 

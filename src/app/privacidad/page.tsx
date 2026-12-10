@@ -42,7 +42,7 @@ export default function PrivacyPage() {
           </li>
           <li>
             <strong>Códigos de confirmación:</strong> un código de 6 dígitos que te enviamos para confirmar tu correo (al registrarte o si ingresas sin haberlo confirmado),
-            para recuperar tu contraseña o, si ingresas con Google, para confirmar que quieres eliminar tu cuenta. Vence a los 15 minutos y se borra en cuanto lo usas.
+            para recuperar o cambiar tu contraseña o, si ingresas con Google, para confirmar que quieres eliminar tu cuenta. Vence a los 15 minutos y se borra en cuanto lo usas.
           </li>
           <li>
             <strong>Lo que guardas en tu librería:</strong> tus libros (título, autor, año, páginas, género, estado de lectura, comentario, cita, colores y

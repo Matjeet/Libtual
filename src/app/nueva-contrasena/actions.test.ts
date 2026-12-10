@@ -16,7 +16,12 @@ const updateUserById = vi.hoisted(() => vi.fn());
 const admin = vi.hoisted(() => ({ auth: { admin: { updateUserById } } }));
 vi.mock("@/lib/supabase/admin", () => ({ createAdminClient: () => admin }));
 const signInWithPassword = vi.hoisted(() => vi.fn());
-vi.mock("@/lib/supabase/server", () => ({ createClient: async () => ({ auth: { signInWithPassword } }) }));
+const session = vi.hoisted(() => ({ userId: undefined as string | undefined }));
+vi.mock("@/lib/supabase/server", () => ({
+  createClient: async () => ({
+    auth: { signInWithPassword, getClaims: async () => ({ data: session.userId ? { claims: { sub: session.userId } } : null }) },
+  }),
+}));
 const redirect = vi.hoisted(() =>
   vi.fn((url: string) => {
     throw new Error(`NEXT_REDIRECT:${url}`);
@@ -40,7 +45,10 @@ const track = (name: string, result?: unknown) => async () => {
   return result;
 };
 
+const PERMISSION_GONE = { error: "El código ya no sirve. Cierra esta ventana y pide uno nuevo." };
+
 beforeEach(() => {
+  session.userId = undefined;
   calls.length = 0;
   redirect.mockClear();
   recovery.getRecoveryToken.mockReset().mockResolvedValue("token");
@@ -53,6 +61,30 @@ beforeEach(() => {
 });
 
 describe("setNewPassword (server action)", () => {
+  test("con sesión y sin permiso (venció o lo reemplazó otro código): lo dice en vez de redirigir", async () => {
+    session.userId = "u1";
+    recovery.getRecoveryToken.mockResolvedValue(null);
+    expect(await setNewPassword({}, form(PASSWORD))).toEqual(PERMISSION_GONE);
+    recovery.getRecoveryToken.mockResolvedValue("token");
+    recovery.recoveryUserFromToken.mockResolvedValue(null);
+    expect(await setNewPassword({}, form(PASSWORD))).toEqual(PERMISSION_GONE);
+    expect(updateUserById).not.toHaveBeenCalled();
+    expect(redirect).not.toHaveBeenCalled();
+  });
+
+  test("con sesión de otra cuenta: no cambia la contraseña de la cuenta del permiso y borra la cookie", async () => {
+    session.userId = "otra";
+    expect(await setNewPassword({}, form(PASSWORD))).toEqual(PERMISSION_GONE);
+    expect(updateUserById).not.toHaveBeenCalled();
+    expect(recovery.clearRecoveryCookie).toHaveBeenCalled();
+  });
+
+  test("con la sesión de la misma cuenta: cambia la contraseña", async () => {
+    session.userId = "u1";
+    await expect(setNewPassword({}, form(PASSWORD))).rejects.toThrow("NEXT_REDIRECT:/inicio");
+    expect(updateUserById).toHaveBeenCalledWith("u1", { password: PASSWORD });
+  });
+
   test("sin token lleva al login", async () => {
     recovery.getRecoveryToken.mockResolvedValue(null);
     await expect(setNewPassword({}, form(PASSWORD))).rejects.toThrow("NEXT_REDIRECT:/ingresar");

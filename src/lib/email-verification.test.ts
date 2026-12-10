@@ -140,6 +140,15 @@ describe("issueAndSendCode", () => {
     expect(sendEmail.mock.calls[0][0].subject).toBe("Código para recuperar tu contraseña - Libtual");
   });
 
+  test("con el texto de cambio: guarda el propósito recovery y envía el correo de cambiar la contraseña", async () => {
+    const { admin, table } = fakeAdmin();
+    expect(await issueAndSendCode(admin, "u1", "ana@correo.com", "recovery", "change")).toBe(true);
+    expect(table.rows[0].purpose).toBe("recovery");
+    const email = sendEmail.mock.calls[0][0];
+    expect(email.subject).toBe("Código para cambiar tu contraseña - Libtual");
+    expect(email.text).toContain(`Usa este código para cambiar tu contraseña: ${table.rows[0].code}`);
+  });
+
   test("envía el código al correo", async () => {
     const { admin, table } = fakeAdmin();
     expect(await issueAndSendCode(admin, "u1", "ana@correo.com", "verify")).toBe(true);

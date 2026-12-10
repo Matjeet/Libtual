@@ -11,11 +11,18 @@ const redirect = vi.hoisted(() =>
   }),
 );
 vi.mock("next/navigation", () => ({ redirect }));
+const clearRecoveryCookie = vi.hoisted(() => vi.fn());
+vi.mock("@/lib/password-recovery", () => ({ clearRecoveryCookie }));
 
 describe("signOut", () => {
   test("cierra la sesión en Supabase y lleva a la página inicial", async () => {
     await expect(signOut()).rejects.toThrow("NEXT_REDIRECT:/");
     expect(supabaseSignOut).toHaveBeenCalled();
     expect(redirect).toHaveBeenCalledWith("/");
+  });
+
+  test("borra el permiso de cambiar la contraseña: quien use el navegador después no puede usarlo", async () => {
+    await expect(signOut()).rejects.toThrow("NEXT_REDIRECT:/");
+    expect(clearRecoveryCookie).toHaveBeenCalled();
   });
 });

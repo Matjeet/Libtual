@@ -62,8 +62,10 @@ const EMAIL_COLORS = {
 // Para qué es el código: confirmar el correo al registrarse, eliminar la cuenta (quien ingresa con Google no tiene
 // contraseña para confirmarlo) o recuperar la contraseña.
 export type CodePurpose = "verify" | "delete" | "recovery";
+// Texto del correo: el de cada propósito, más "change" (cambiar la contraseña con sesión, que usa el propósito recovery).
+export type EmailText = CodePurpose | "change";
 
-const EMAIL_TEXTS: Record<CodePurpose, { subject: string; title: string; intro: string; ignore: string }> = {
+const EMAIL_TEXTS: Record<EmailText, { subject: string; title: string; intro: string; ignore: string }> = {
   verify: {
     subject: "Código de verificación - Libtual",
     title: "Confirma tu correo",
@@ -82,11 +84,17 @@ const EMAIL_TEXTS: Record<CodePurpose, { subject: string; title: string; intro: 
     intro: "Usa este código para elegir una contraseña nueva:",
     ignore: "Si no pediste cambiar tu contraseña, ignora este correo: tu contraseña sigue igual.",
   },
+  change: {
+    subject: "Código para cambiar tu contraseña - Libtual",
+    title: "Cambia tu contraseña",
+    intro: "Usa este código para cambiar tu contraseña:",
+    ignore: "Si no pediste cambiar tu contraseña, ignora este correo y considera cambiarla: alguien pudo entrar a tu cuenta.",
+  },
 };
 
-export function codeEmail(code: string, purpose: CodePurpose = "verify") {
+export function codeEmail(code: string, text: EmailText = "verify") {
   const c = EMAIL_COLORS;
-  const t = EMAIL_TEXTS[purpose];
+  const t = EMAIL_TEXTS[text];
   return {
     subject: t.subject,
     text: `${t.intro} ${code}
@@ -159,10 +167,16 @@ function emailHtml(subject: string, title: string, body: string, ignore: string)
 
 // Genera, guarda y envía un código. Devuelve si el correo salió. Si no salió, el código se borra: así no cuenta la
 // espera para pedir otro.
-export async function issueAndSendCode(admin: SupabaseClient, userId: string, email: string, purpose: CodePurpose): Promise<boolean> {
+export async function issueAndSendCode(
+  admin: SupabaseClient,
+  userId: string,
+  email: string,
+  purpose: CodePurpose,
+  text: EmailText = purpose,
+): Promise<boolean> {
   const code = await issueCode(admin, userId, purpose);
   if (code === null) return false;
-  if (await sendEmail({ to: email, ...codeEmail(code, purpose) })) return true;
+  if (await sendEmail({ to: email, ...codeEmail(code, text) })) return true;
   await deleteCode(admin, userId);
   return false;
 }

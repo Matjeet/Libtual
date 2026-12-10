@@ -41,7 +41,7 @@ export default function TermsPage() {
       <LegalSection title="4. Tu cuenta">
         <ul className="flex flex-col gap-2">
           <li>Cada cuenta es personal. Eres responsable de lo que se haga con ella y de mantener tu contraseña en secreto.</li>
-          <li>Si olvidas tu contraseña, puedes elegir una nueva con un código que te enviamos a tu correo.</li>
+          <li>Si olvidas tu contraseña o quieres cambiarla, puedes elegir una nueva con un código que te enviamos a tu correo.</li>
           <li>Tu nombre de usuario no puede suplantar a otra persona ni ser ofensivo.</li>
           <li>Si crees que alguien entró a tu cuenta sin permiso, escríbenos de inmediato.</li>
         </ul>
