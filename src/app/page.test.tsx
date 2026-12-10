@@ -12,7 +12,7 @@ describe("portada", () => {
     render(<Home />);
     const headings = screen.getAllByRole("heading", { level: 1 });
     expect(headings.map((heading) => heading.textContent)).toEqual(["Tu estantería virtual de libros leídos y por leer"]);
-    expect(screen.getByText(/^Bienvenid/)).not.toBe(headings[0]);
+    expect(screen.getByText(/^Bienvenid/).closest("h1, h2, h3, h4, h5, h6")).toBeNull();
     expect(
       screen.getByText(
         "Guarda los libros que has leído, los que estás leyendo y los que quieres leer, con tu opinión y tu cita favorita, en una habitación que decoras a tu gusto.",
