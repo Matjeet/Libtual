@@ -43,3 +43,10 @@ next-env.d.ts
 
 # supabase: el esquema de la base de datos se guarda solo en local
 /supabase/
+
+# documentos de trabajo, solo en local: specs y planes (superpowers) y revisiones legales antes de cada versión.
+# docs/ es solo para documentar el proyecto (por ejemplo docs/cuadros.md).
+/.superpowers/
+/.legal-review/
+/docs/superpowers/
+/docs/legal-review/
