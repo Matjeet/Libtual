@@ -6,21 +6,24 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y l
 
 ## [Sin publicar]
 
+## [1.3.0] - 2026-12-10
+
 ### Agregado
 
-- Ingreso y registro con Google ("Continuar con Google" en `/ingresar` y `/registro`). La primera vez se completa el perfil en `/completar-perfil` (nombre de usuario, país, fecha de nacimiento y los dos checks) antes de entrar a la app.
+- Ingreso y registro con Google ("Continuar con Google" en `/ingresar` y `/registro`). La primera vez se completa el perfil en `/completar-perfil` (nombre de usuario, país, fecha de nacimiento y los dos checks) antes de entrar a la app. Si alguien se había registrado con ese correo sin confirmarlo, esa cuenta se elimina.
 - Quien ingresó con Google confirma la eliminación de su cuenta con un código de 6 dígitos que le llega al correo, porque no tiene contraseña. El modal muestra cuánto falta para que venza el código, igual que `/verificar-correo`.
-- Recuperación de la contraseña desde `/ingresar` ("¿Olvidaste tu contraseña?"): Libtual envía un código de 6 dígitos al correo y, con el código correcto, se elige la contraseña nueva en `/nueva-contrasena`. Al guardarla se entra a `/inicio` y se cierran las sesiones abiertas en otros dispositivos. Si la cuenta solo usa Google, llega un correo que explica cómo ingresar.
+- Recuperación de la contraseña desde `/ingresar` ("¿Olvidaste tu contraseña?"): Libtual envía un código de 6 dígitos al correo y, con el código correcto, se elige la contraseña nueva en `/nueva-contrasena`. Al guardarla se entra a `/inicio` y se cierran las sesiones abiertas en otros dispositivos. Si la cuenta solo usa Google, llega un correo que explica cómo ingresar. Si la cuenta nunca confirmó su correo, se elimina y hay que crearla de nuevo.
 - Cambio de la contraseña desde el menú del perfil ("Cambiar contraseña", solo en cuentas con contraseña): Libtual envía un código al correo de la cuenta y, con el código correcto, el mismo modal pide la contraseña nueva. Al guardarla se cierran todas las sesiones y se vuelve a entrar a `/inicio`.
+- Quien aceptó una versión anterior de los términos o de la privacidad debe aceptar las nuevas en `/aceptar-documentos` antes de volver a su estantería.
+- Si alguien ingresa con Google y no completa su perfil, su cuenta se borra al pulsar "Usar otra cuenta" o, si no vuelve, a los 7 días.
 
 ### Cambiado
 
 - Libtual ahora se presenta como tu estantería virtual en lugar de tu librería virtual: el título del sitio, la descripción, la imagen al compartir y los textos de la app hablan de "tu estantería".
 - La portada dice en su título principal que Libtual es una estantería virtual, explica al bajar qué puedes hacer (registrar lecturas, escribir tu opinión y tus citas, ordenar tu estantería y decorar tu habitación) e incluye datos estructurados para los buscadores. Ya no promete ver las estanterías de otros lectores, que todavía no existe.
 - En la portada, una flecha invita a bajar y, al hacer scroll, el inicio se desvanece con un efecto parallax mientras aparece lo que puedes hacer en Libtual, que se detiene centrado en la pantalla (en celulares queda arriba para leerlo completo). Con "reducir movimiento" activado no hay animaciones.
-- La política de privacidad agrega a Google como proveedor (solo para quien ingresa con Google) y los datos que entrega.
-- Las seis casillas del código de verificación son un componente reutilizable (`CodeInput`).
-- Los términos y la política de privacidad mencionan la recuperación y el cambio de la contraseña con un código enviado al correo.
+- La política de privacidad pasa a la versión 2.0: agrega a Google como proveedor y los datos que entrega, los códigos y la cookie para recuperar o cambiar la contraseña, y cuándo se borran las cuentas sin confirmar o sin terminar.
+- Los términos pasan a la versión 1.1: hablan de "estantería", del ingreso con Google y de la recuperación y el cambio de la contraseña.
 
 ## [1.2.0] - 2026-12-07
 
@@ -82,7 +85,8 @@ Primera versión pública.
 
 - Base del proyecto: portada con header, logo y botón.
 
-[Sin publicar]: https://github.com/Matjeet/Libtual/compare/v1.2.0...develop
+[Sin publicar]: https://github.com/Matjeet/Libtual/compare/v1.3.0...develop
+[1.3.0]: https://github.com/Matjeet/Libtual/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/Matjeet/Libtual/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/Matjeet/Libtual/compare/v1.0.1...v1.1.0
 [1.0.1]: https://github.com/Matjeet/Libtual/compare/v1.0.0...v1.0.1
