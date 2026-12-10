@@ -6,7 +6,8 @@ import { LEGAL_PAGES } from "@/lib/legal";
 import { createClient } from "@/lib/supabase/server";
 
 // Mismo fondo, borde, márgenes laterales y zoom desde 2xl que el header.
-const FOOTER = "border-t border-accent bg-header text-surface-foreground 2xl:[zoom:1.3]";
+// snap-end: en la portada (la única con scroll-snap) el scroll también puede detenerse en el pie.
+const FOOTER = "snap-end border-t border-accent bg-header text-surface-foreground 2xl:[zoom:1.3]";
 // Mobile-first: marca arriba y enlaces debajo, centrados; desde sm, marca a la izquierda y enlaces a la derecha.
 const ROW = "flex flex-col items-center px-4 py-2 sm:flex-row sm:justify-between sm:px-6 lg:px-8 xl:px-12";
 const LINKS = "flex flex-wrap items-center justify-center gap-x-6";
