@@ -31,6 +31,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       // El script de abajo agrega data-theme antes de que React hidrate.
       // scroll-pt: al enfocar o saltar a un elemento, el navegador lo deja debajo del header fijo (65 px de alto; ×1.3 desde 2xl), con unos px de aire.
       suppressHydrationWarning
+      // La portada usa desplazamiento suave: así Next lo desactiva al cambiar de página y la nueva empieza arriba al instante.
+      data-scroll-behavior="smooth"
     >
       <head>
         {/* Aplica el modo de color guardado antes de pintar, para que no se vea un instante el del sistema. */}
