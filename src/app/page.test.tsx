@@ -31,3 +31,19 @@ describe("portada", () => {
     expect(container.querySelector('script[type="application/ld+json"]')?.innerHTML).toBe(homeJsonLd());
   });
 });
+
+describe("portada: flecha y scroll", () => {
+  test("una flecha lleva a las funciones", () => {
+    render(<Home />);
+    expect(screen.getByRole("link", { name: "Ver qué puedes hacer en Libtual" })).toHaveAttribute("href", "#funciones");
+  });
+
+  test("marca la primera pantalla y la tarjeta para la detención y el parallax", () => {
+    const { container } = render(<Home />);
+    expect(container.querySelector("[data-home-scroll]")).not.toBeNull();
+    const hero = container.querySelector('[data-parallax="hero"]');
+    expect(hero).toContainElement(screen.getByRole("heading", { level: 1 }));
+    expect(hero).toContainElement(screen.getByRole("link", { name: "Ver qué puedes hacer en Libtual" }));
+    expect(container.querySelector('[data-parallax="features"]')).toContainElement(screen.getByRole("heading", { level: 2 }));
+  });
+});

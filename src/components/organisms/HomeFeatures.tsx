@@ -27,6 +27,7 @@ export function HomeFeatures() {
   return (
     <section
       aria-labelledby="funciones"
+      data-parallax="features"
       className="-mx-4 flex flex-col gap-8 bg-card px-4 py-10 shadow-sm sm:mx-0 sm:rounded-2xl sm:p-10 sm:shadow-lg sm:ring-1 sm:ring-foreground/10"
     >
       <h2 id="funciones" className="text-2xl font-semibold tracking-tight md:text-3xl">
