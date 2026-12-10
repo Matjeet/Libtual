@@ -47,6 +47,8 @@
   --primary-foreground: var(--palette-1);
   --secondary: var(--palette-3);
   --secondary-foreground: var(--ink);
+  /* Secondary como texto o borde sobre fondos claros (botón con borde): oscurecido para pasar AA; en oscuro es el mismo. */
+  --secondary-strong: color-mix(in oklab, var(--secondary) 45%, black);
   --accent: var(--palette-4);
   /* Bloques sólidos sobre el fondo (formularios): un poco más claros que el fondo, en ambos modos. */
   --card: color-mix(in oklab, var(--palette-2) 30%, white);
@@ -82,6 +84,7 @@
     --primary: var(--palette-1);
     --primary-foreground: var(--ink);
     --card: color-mix(in oklab, var(--palette-5) 65%, black);
+    --secondary-strong: var(--secondary);
     --header: color-mix(in oklab, var(--palette-5) 55%, black);
     --danger: #fda29b;
     --success: #6fdd8b;
@@ -97,6 +100,7 @@
   --color-primary-foreground: var(--primary-foreground);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary-strong: var(--secondary-strong);
   --color-accent: var(--accent);
   --color-card: var(--card);
   --color-header: var(--header);

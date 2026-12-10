@@ -1,6 +1,6 @@
 import type { ComponentProps } from "react";
 
-type ButtonVariant = "primary" | "secondary" | "danger" | "ghost" | "outline" | "destructive";
+type ButtonVariant = "primary" | "secondary" | "secondaryOutline" | "danger" | "ghost" | "outline" | "destructive";
 
 // ComponentProps incluye ref (React 19 lo pasa como prop normal).
 type ButtonProps = ComponentProps<"button"> & {
@@ -10,6 +10,9 @@ type ButtonProps = ComponentProps<"button"> & {
 const variantClasses: Record<ButtonVariant, string> = {
   primary: "bg-primary text-primary-foreground hover:opacity-90",
   secondary: "bg-secondary text-secondary-foreground hover:opacity-90",
+  // Como secondary pero sin relleno: solo el borde y la letra llevan el color. Hover suave: en oscuro, más de /10 baja
+  // la letra de 4.5:1.
+  secondaryOutline: "border border-secondary-strong bg-transparent text-secondary-strong hover:bg-secondary/8",
   danger: "border border-danger bg-danger/10 text-danger hover:bg-danger/20",
   // Acción secundaria que no compite con la principal (por ejemplo, Cancelar).
   ghost: "bg-transparent text-foreground hover:bg-foreground/10",
