@@ -79,7 +79,7 @@ export function ChangePassword({ email }: { email: string }) {
 
   return (
     <>
-      <Button variant="secondary" className="min-w-40" onClick={open}>
+      <Button variant="secondaryOutline" className="min-w-40" onClick={open}>
         Cambiar contraseña
       </Button>
 
