@@ -38,19 +38,21 @@ export default function PrivacyPage() {
           <li>
             <strong>Si ingresas con Google:</strong> Google nos entrega tu correo, tu nombre y tu foto de perfil, que quedan guardados con tu cuenta; en
             Libtual solo usamos el correo. No recibimos tu contraseña de Google. El nombre de usuario, el país y la fecha de nacimiento nos los das tú al
-            completar tu perfil.
+            completar tu perfil, y en ese paso aceptas los términos y esta política. Si no completas tu perfil, tu cuenta queda sin terminar: no la usamos
+            para nada y la borramos, con lo que Google nos entregó, a los 7 días.
           </li>
           <li>
             <strong>Códigos de confirmación:</strong> un código de 6 dígitos que te enviamos para confirmar tu correo (al registrarte o si ingresas sin haberlo confirmado),
-            para recuperar o cambiar tu contraseña o, si ingresas con Google, para confirmar que quieres eliminar tu cuenta. Vence a los 15 minutos y se borra en cuanto lo usas.
+            para recuperar o cambiar tu contraseña o, si ingresas con Google, para confirmar que quieres eliminar tu cuenta. Vence a los 15 minutos y se borra en cuanto lo usas. Para evitar abusos, también anotamos cuándo pides un código para recuperar tu contraseña y
+            cuántos llevas en el día.
           </li>
           <li>
-            <strong>Lo que guardas en tu librería:</strong> tus libros (título, autor, año, páginas, género, estado de lectura, comentario, cita, colores y
-            letras), el orden de tu estantería y los cuadros que eliges.
+            <strong>Lo que guardas en tu estantería:</strong> tus libros (título, autor, año, páginas, género, estado de lectura, comentario, cita, colores y
+            letras), su orden y los cuadros que eliges.
           </li>
           <li>
             <strong>En tu dispositivo:</strong> cookies de inicio de sesión, para que no tengas que ingresar en cada visita. Se borran al cerrar sesión; si no
-            la cierras, pueden durar hasta 400 días. Mientras confirmas tu correo usamos otra cookie, que se borra al confirmarlo o al día siguiente. Mientras recuperas tu contraseña usamos otra, que se borra al elegir la nueva o cuando vence el código. El tema que eliges (claro u oscuro) se guarda en el almacenamiento de tu navegador. No usamos cookies de
+            la cierras, pueden durar hasta 400 días. Mientras confirmas tu correo usamos otra cookie, que se borra al confirmarlo o al día siguiente. Mientras recuperas o cambias tu contraseña usamos otra, que se borra al elegir la nueva, al cerrar sesión o cuando vence el código. El tema que eliges (claro u oscuro) se guarda en el almacenamiento de tu navegador. No usamos cookies de
             publicidad ni de analítica.
           </li>
           <li>
@@ -65,7 +67,7 @@ export default function PrivacyPage() {
         <ul className="flex flex-col gap-2">
           <li>Crear y administrar tu cuenta.</li>
           <li>Comprobar que eres mayor de edad según la ley de tu país.</li>
-          <li>Guardar tu librería y mostrártela.</li>
+          <li>Guardar tu estantería y mostrártela.</li>
           <li>Enviarte correos del servicio, como la confirmación del registro o los cambios a esta política.</li>
           <li>Guardar la prueba de que aceptaste los términos y esta política.</li>
           <li>Proteger Libtual y evitar abusos.</li>
@@ -105,7 +107,9 @@ export default function PrivacyPage() {
 
       <LegalSection title="6. Cuánto tiempo los guardamos">
         <p>
-          Mientras tengas tu cuenta. Si la eliminas, tus datos y tus libros se borran de forma permanente. Las copias de seguridad de los proveedores
+          Mientras tengas tu cuenta. Si la eliminas, tus datos y tus libros se borran de forma permanente. Si una cuenta nunca confirmó su correo, se borra con
+          todos sus datos (perfil, libros y cuadros) cuando el dueño de ese correo lo demuestra: al ingresar con Google o al escribir el código para
+          recuperar la contraseña. Así nadie puede quedarse con una cuenta creada con un correo ajeno. Las copias de seguridad de los proveedores
           pueden tardar un tiempo limitado en borrarse. La base de datos de Libtual estará vigente mientras el servicio funcione.
         </p>
       </LegalSection>
@@ -120,7 +124,7 @@ export default function PrivacyPage() {
           <li>Consultarlos gratis.</li>
           <li>Presentar quejas ante la Superintendencia de Industria y Comercio (SIC).</li>
         </ul>
-        <p>Algunos los puedes ejercer tú mismo: cambiar tu nombre de usuario desde tu perfil o eliminar tu cuenta, que borra todos tus datos.</p>
+        <p>Algunos los puedes ejercer tú mismo: cambiar tu nombre de usuario o tu contraseña desde tu perfil, o eliminar tu cuenta, que borra todos tus datos.</p>
       </LegalSection>
 
       <LegalSection title="8. Cómo ejercerlos">
@@ -143,7 +147,7 @@ export default function PrivacyPage() {
       <LegalSection title="9. Cómo los protegemos">
         <p>
           La conexión a Libtual siempre va cifrada (HTTPS), las contraseñas se guardan cifradas y las reglas de la base de datos solo te dejan ver y
-          cambiar tus propios datos. Ningún sistema es perfecto: si ocurre un incidente que afecte tus datos, te lo avisaremos.
+          cambiar tus propios datos. Al recuperar o cambiar tu contraseña cerramos todas tus sesiones abiertas. Ningún sistema es perfecto: si ocurre un incidente que afecte tus datos, te lo avisaremos.
         </p>
       </LegalSection>
 
