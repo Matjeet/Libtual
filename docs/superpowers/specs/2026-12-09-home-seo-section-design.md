@@ -45,8 +45,7 @@ Mobile-first: una columna; desde `sm` o `md`, dos columnas.
   pendiente, leyendo o terminado. Así sabes siempre qué terminaste y qué sigue."
 - H3 **Escribe tu opinión y tus citas**: "Guarda lo que pensaste de cada libro y la frase que no quieres olvidar. Tu
   comentario y tu cita quedan junto al libro, para releerlos cuando quieras."
-- H3 **Ordena tu estantería a tu gusto**: "Elige los colores y las letras de cada libro, acomódalos a mano u ordénalos
-  y fíltralos por género desde la pizarra de tu habitación."
+- H3 **Ordena tu estantería a tu gusto**: "Elige los colores y las letras de cada libro, acomódalos a mano, ordénalos por fecha y fíltralos por género desde la pizarra de tu habitación."
 - H3 **Decora tu habitación**: "Elige en el mercado de arte las imágenes de los cuadros que cuelgan en tus paredes y
   haz que tu habitación se sienta tuya."
 - Cierre: "Libtual es gratis y funciona en el navegador de tu celular o de tu computador." y botón **Crear mi

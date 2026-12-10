@@ -13,6 +13,8 @@ describe("HomeFeatures", () => {
       "Decora tu habitación",
     ]);
     expect(screen.getByText(/márcalo como pendiente, leyendo o terminado/)).toBeInTheDocument();
+    // La pizarra ordena por fecha o a mano y filtra por género: no ordena por género.
+    expect(screen.getByText(/acomódalos a mano, ordénalos por fecha y fíltralos por género/)).toBeInTheDocument();
   });
 
   test("cierra con la invitación a crear la cuenta", () => {

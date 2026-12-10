@@ -13,7 +13,7 @@ const FEATURES = [
   },
   {
     title: "Ordena tu estantería a tu gusto",
-    text: "Elige los colores y las letras de cada libro, acomódalos a mano u ordénalos y fíltralos por género desde la pizarra de tu habitación.",
+    text: "Elige los colores y las letras de cada libro, acomódalos a mano, ordénalos por fecha y fíltralos por género desde la pizarra de tu habitación.",
   },
   {
     title: "Decora tu habitación",
