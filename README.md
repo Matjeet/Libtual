@@ -1,6 +1,6 @@
 # Libtual
 
-**Libtual es tu librería virtual.** Guarda los libros que leíste, los que estás leyendo y los que quieres leer, cada uno con su portada, tu comentario y tu cita favorita, en una habitación con estantería que decoras a tu gusto.
+**Libtual es tu estantería virtual.** Guarda los libros que leíste, los que estás leyendo y los que quieres leer, cada uno con su portada, tu comentario y tu cita favorita, en una habitación que decoras a tu gusto.
 
 👉 Pruébala en **[libtual.com](https://libtual.com)**.
 

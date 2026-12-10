@@ -10,16 +10,16 @@ import { pageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = pageMetadata({
   title: "Ingresar",
-  description: "Ingresa a tu cuenta de Libtual para ver tu estantería, ordenar tus libros y seguir armando tu librería virtual de lecturas.",
+  description: "Ingresa a tu cuenta de Libtual para ver tu estantería virtual, ordenar tus libros y seguir sumando lecturas.",
   path: "/ingresar",
 });
 
 const LOGIN_PHRASES = [
-  "Ingresa para llenar tu librería con tus libros favoritos",
-  "¿Leíste algo nuevo? ¡Agrégalo a tu librería y comparte tu opinión!",
-  "No dejes llenar de polvo tu librería. ¡Agrega tus nuevos descubrimientos!",
-  "Tu próxima gran lectura podría estar en la librería de alguien más. ¡Descúbrela!",
-  "Cada libro que lees cuenta una historia. Guárdala en tu librería.",
+  "Ingresa para llenar tu estantería con tus libros favoritos",
+  "¿Leíste algo nuevo? ¡Agrégalo a tu estantería y comparte tu opinión!",
+  "No dejes llenar de polvo tu estantería. ¡Agrega tus nuevos descubrimientos!",
+  "Tu próxima gran lectura podría estar en la estantería de alguien más. ¡Descúbrela!",
+  "Cada libro que lees cuenta una historia. Guárdala en tu estantería.",
 ] as const;
 
 type LoginPageProps = { searchParams: Promise<{ error?: string | string[]; aviso?: string | string[] }> };

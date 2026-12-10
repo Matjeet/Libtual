@@ -8,11 +8,11 @@ export const SITE_URL = "https://libtual.com";
 export const PUBLIC_PATHS = ["/", "/ingresar", "/registro", "/terminos", "/privacidad"];
 
 // La imagen al compartir, generada por app/opengraph-image.
-const SHARE_IMAGE = { url: "/opengraph-image", width: 1200, height: 630, alt: "Libtual: tu librería virtual de libros leídos y por leer" };
+const SHARE_IMAGE = { url: "/opengraph-image", width: 1200, height: 630, alt: "Libtual: tu estantería virtual de libros leídos y por leer" };
 
-export const HOME_TITLE = "Libtual: tu librería virtual de libros leídos y por leer";
+export const HOME_TITLE = "Libtual: tu estantería virtual de libros leídos y por leer";
 export const HOME_DESCRIPTION =
-  "Libtual es tu librería virtual: guarda los libros que leíste, los que estás leyendo y los que quieres leer, y comparte tu opinión con otros lectores.";
+  "Libtual es tu estantería virtual: guarda los libros que leíste, los que estás leyendo y los que quieres leer, y comparte tu opinión con otros lectores.";
 
 // Metadatos de una página pública: título (sin "| Libtual"; sin título, el de la portada), descripción y canonical.
 // Open Graph y X (al compartir el enlace) repiten título y descripción: Next no los toma solos, y si los heredara del

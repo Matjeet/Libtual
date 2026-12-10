@@ -16,7 +16,7 @@ export default function CompleteProfilePage() {
   return (
     <AuthTemplate
       title="Completa tu perfil"
-      brandTitle="¡Ya casi tienes tu librería!"
+      brandTitle="¡Ya casi tienes tu estantería!"
       brandDescription="Cuéntanos un poco de ti para terminar de crear tu cuenta."
       formSide="right"
     >

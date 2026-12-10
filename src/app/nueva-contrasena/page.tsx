@@ -15,7 +15,7 @@ export default function NewPasswordPage() {
   return (
     <AuthTemplate
       title="Elige una contraseña nueva"
-      brandTitle="¡Ya casi vuelves a tu librería!"
+      brandTitle="¡Ya casi vuelves a tu estantería!"
       brandDescription="Elige una contraseña nueva para tu cuenta. Al guardarla se cerrará tu sesión en los demás dispositivos."
       formSide="right"
       showSignIn
