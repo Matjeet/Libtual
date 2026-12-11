@@ -32,7 +32,3 @@ export function changedLegalDocs(profile: { terms_versions: AcceptedVersion; pri
   return terms || privacy ? { terms, privacy } : { terms: true, privacy: true };
 }
 
-// Si el usuario aceptó las versiones vigentes de los dos documentos. Si no, /inicio lo lleva a /aceptar-documentos.
-export function acceptedCurrentLegal(profile: { terms_versions: AcceptedVersion; privacy_versions: AcceptedVersion }) {
-  return isCurrent(profile.terms_versions) && isCurrent(profile.privacy_versions);
-}
