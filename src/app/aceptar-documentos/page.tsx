@@ -19,7 +19,7 @@ export default function AcceptLegalPage() {
       <p className="max-w-sm text-center">
         Actualizamos los términos y condiciones y la política de privacidad. Léelos y acéptalos para seguir usando Libtual.
       </p>
-      <AcceptLegalForm />
+      <AcceptLegalForm docs={{ terms: true, privacy: true }} />
       <p className="max-w-sm text-center text-sm text-foreground/70">
         Si no estás de acuerdo, puedes cerrar sesión. Para eliminar tu cuenta, escríbenos a <LegalEmail />.
       </p>
