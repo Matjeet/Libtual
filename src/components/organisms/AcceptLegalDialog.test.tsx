@@ -32,7 +32,15 @@ describe("AcceptLegalDialog", () => {
     const cancel = new Event("cancel", { cancelable: true });
     fireEvent(dialog(), cancel);
     expect(cancel.defaultPrevented).toBe(true);
+    // closedby="none": Chrome 134+ y Firefox ni siquiera lanzan el cierre con Escape.
+    expect(dialog()).toHaveAttribute("closedby", "none");
     expect(dialog()).toHaveAttribute("open");
     expect(screen.getByRole("button", { name: "Cerrar sesión" })).toBeInTheDocument();
+  });
+
+  test("si el navegador lo cierra igual (Escape repetido o el gesto atrás de Android), se vuelve a abrir", () => {
+    render(<AcceptLegalDialog docs={{ terms: true, privacy: true }} />);
+    dialog().close();
+    expect(dialog()).toHaveAttribute("open");
   });
 });

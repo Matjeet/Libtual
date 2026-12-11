@@ -13,7 +13,7 @@ const TITLES = {
 } as const;
 
 // Modal de /inicio para quien debe aceptar de nuevo los documentos legales (must_accept_legal). Nombra solo los que
-// cambiaron. No se cierra con Escape: la privacidad promete pedir la aceptación antes de seguir usando Libtual. Al
+// cambiaron. No se puede cerrar: la privacidad promete pedir la aceptación antes de seguir usando Libtual. Al
 // aceptar, /inicio se vuelve a renderizar sin el modal.
 export function AcceptLegalDialog({ docs }: { docs: LegalDocs }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -26,7 +26,11 @@ export function AcceptLegalDialog({ docs }: { docs: LegalDocs }) {
     <dialog
       ref={dialogRef}
       aria-labelledby="accept-legal-title"
+      // closedby="none" evita el cierre con Escape o el gesto atrás donde está soportado (Chrome 134+, Firefox 141+).
+      // Donde no, Chrome lanza un cancel que no siempre se puede cancelar (close watchers): si se cierra, se vuelve a abrir.
+      closedby="none"
       onCancel={(event) => event.preventDefault()}
+      onClose={(event) => event.currentTarget.showModal()}
       className="m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl bg-card p-6 text-foreground shadow-xl backdrop:bg-black/40 backdrop:backdrop-blur-sm"
     >
       <h2 id="accept-legal-title" className="text-xl font-semibold">
