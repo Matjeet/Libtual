@@ -123,7 +123,11 @@ export default function TermsPage() {
         <p>
           Puedes eliminar tu cuenta cuando quieras desde tu perfil. Al hacerlo se borran de forma permanente tus datos y tus libros. Podemos suspender o
           eliminar una cuenta que incumpla estos términos; salvo en casos graves, te avisaremos antes por correo. Una cuenta que nunca confirmó su correo se elimina cuando el dueño de ese correo ingresa con
-          Google o recupera la contraseña, como explica la política de privacidad.
+          Google o recupera la contraseña, como explica la{" "}
+          <Link href="/privacidad" className={LEGAL_LINK}>
+            política de privacidad
+          </Link>
+          .
         </p>
       </LegalSection>
 
