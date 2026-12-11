@@ -9,11 +9,12 @@ type AcceptCheckboxProps = {
   children: ReactNode;
 };
 
-// Casilla de aceptación con texto y enlace. Toda el área del texto es el control (mínimo 44 px de alto).
+// Casilla de aceptación con texto y enlace. Toda el área del texto es el control: cada renglón mide 44 px, así el enlace
+// alcanza el área táctil sin crecer hacia el renglón de arriba cuando el texto ocupa dos líneas.
 export function AcceptCheckbox({ id, error, checked, onChange, onBlur, children }: AcceptCheckboxProps) {
   return (
     <div className="flex flex-col gap-1.5">
-      <label htmlFor={id} className="flex min-h-11 items-start gap-3 py-2 text-sm leading-6">
+      <label htmlFor={id} className="flex min-h-11 items-start gap-3 text-sm">
         <input
           id={id}
           name={id}
@@ -23,9 +24,9 @@ export function AcceptCheckbox({ id, error, checked, onChange, onBlur, children 
           onBlur={onBlur}
           aria-invalid={Boolean(error)}
           aria-describedby={`${id}-error`}
-          className="mt-1 size-5 shrink-0"
+          className="mt-3 size-5 shrink-0"
         />
-        <span>{children}</span>
+        <span className="leading-11">{children}</span>
       </label>
       <p id={`${id}-error`} className="min-h-5 text-sm text-danger" aria-live="polite">
         {error}

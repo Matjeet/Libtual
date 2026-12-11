@@ -9,7 +9,7 @@ import { acceptLegal, type AcceptLegalState } from "@/lib/legal-actions";
 import { validateField } from "@/lib/registration";
 
 type Field = "terms" | "privacy";
-const LINK = "inline-block py-3 -my-3 font-semibold underline underline-offset-4";
+const LINK = "inline-block font-semibold underline underline-offset-4";
 
 // Las casillas del registro, solo para los documentos que cambiaron (docs), para aceptar sus versiones nuevas.
 export function AcceptLegalForm({ docs }: { docs: LegalDocs }) {
