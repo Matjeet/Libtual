@@ -9,6 +9,8 @@ const acceptLegal = vi.hoisted(() =>
   vi.fn<(docs: unknown, prev: AcceptLegalState, formData: FormData) => Promise<AcceptLegalState>>(),
 );
 vi.mock("@/lib/legal-actions", () => ({ acceptLegal }));
+const signOut = vi.hoisted(() => vi.fn(async () => {}));
+vi.mock("@/lib/auth", () => ({ signOut }));
 
 const submit = () => screen.getByRole("button", { name: "Aceptar y continuar" });
 const terms = () => screen.queryByLabelText(/términos y condiciones/);
@@ -16,6 +18,7 @@ const privacy = () => screen.queryByLabelText(/política de privacidad/);
 
 beforeEach(() => {
   acceptLegal.mockReset().mockResolvedValue({});
+  signOut.mockClear();
 });
 
 describe("AcceptLegalForm", () => {
@@ -40,6 +43,14 @@ describe("AcceptLegalForm", () => {
     expect(submit()).toBeDisabled();
     await user.click(privacy()!);
     expect(submit()).toBeEnabled();
+  });
+
+  test("Cerrar sesión va en la misma fila de botones y cierra la sesión sin aceptar nada", async () => {
+    const user = userEvent.setup();
+    render(<AcceptLegalForm docs={{ terms: true, privacy: true }} />);
+    await user.click(screen.getByRole("button", { name: "Cerrar sesión" }));
+    expect(signOut).toHaveBeenCalled();
+    expect(acceptLegal).not.toHaveBeenCalled();
   });
 
   test("al salir de una casilla sin marcarla muestra su error", async () => {
