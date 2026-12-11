@@ -1,15 +1,21 @@
 import { describe, expect, test } from "vitest";
-import { acceptedCurrentLegal } from "./legal";
+import { changedLegalDocs } from "./legal";
 
-describe("acceptedCurrentLegal", () => {
-  test("solo es verdadero si las dos versiones aceptadas son las vigentes", () => {
-    expect(acceptedCurrentLegal({ terms_versions: { is_current: true }, privacy_versions: { is_current: true } })).toBe(true);
-    expect(acceptedCurrentLegal({ terms_versions: { is_current: true }, privacy_versions: { is_current: false } })).toBe(false);
-    expect(acceptedCurrentLegal({ terms_versions: { is_current: false }, privacy_versions: { is_current: true } })).toBe(false);
+const version = (is_current: boolean) => ({ is_current });
+
+describe("changedLegalDocs", () => {
+  test("marca solo el documento cuya versión aceptada ya no es la vigente", () => {
+    expect(changedLegalDocs({ terms_versions: version(true), privacy_versions: version(false) })).toEqual({ terms: false, privacy: true });
+    expect(changedLegalDocs({ terms_versions: version(false), privacy_versions: version(true) })).toEqual({ terms: true, privacy: false });
+    expect(changedLegalDocs({ terms_versions: version(false), privacy_versions: version(false) })).toEqual({ terms: true, privacy: true });
   });
 
-  test("sin versión embebida (o como lista) no falla", () => {
-    expect(acceptedCurrentLegal({ terms_versions: null, privacy_versions: { is_current: true } })).toBe(false);
-    expect(acceptedCurrentLegal({ terms_versions: [{ is_current: true }], privacy_versions: [{ is_current: true }] })).toBe(true);
+  test("si ninguno cambió (no debería pasar con el modal abierto), pide los dos", () => {
+    expect(changedLegalDocs({ terms_versions: version(true), privacy_versions: version(true) })).toEqual({ terms: true, privacy: true });
+  });
+
+  test("acepta la versión embebida como lista o vacía", () => {
+    expect(changedLegalDocs({ terms_versions: [version(true)], privacy_versions: [version(false)] })).toEqual({ terms: false, privacy: true });
+    expect(changedLegalDocs({ terms_versions: null, privacy_versions: version(true) })).toEqual({ terms: true, privacy: false });
   });
 });
