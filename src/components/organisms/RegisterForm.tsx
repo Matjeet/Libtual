@@ -125,7 +125,7 @@ export function RegisterForm({ countries, completeProfile: isCompleting = false 
         <AcceptCheckbox id="terms" error={errors.terms} checked={values.terms === "on"}
           onChange={(checked) => change("terms")(checked ? "on" : "")} onBlur={touch("terms")}>
           Acepto los{" "}
-          <Link href="/terminos" target="_blank" rel="noopener noreferrer" className="inline-block py-3 -my-3 font-semibold underline underline-offset-4">
+          <Link href="/terminos" target="_blank" rel="noopener noreferrer" className="inline-block font-semibold underline underline-offset-4">
             términos y condiciones
           </Link>
         </AcceptCheckbox>
@@ -133,7 +133,7 @@ export function RegisterForm({ countries, completeProfile: isCompleting = false 
         <AcceptCheckbox id="privacy" error={errors.privacy} checked={values.privacy === "on"}
           onChange={(checked) => change("privacy")(checked ? "on" : "")} onBlur={touch("privacy")}>
           Acepto la{" "}
-          <Link href="/privacidad" target="_blank" rel="noopener noreferrer" className="inline-block py-3 -my-3 font-semibold underline underline-offset-4">
+          <Link href="/privacidad" target="_blank" rel="noopener noreferrer" className="inline-block font-semibold underline underline-offset-4">
             política de privacidad
           </Link>
         </AcceptCheckbox>

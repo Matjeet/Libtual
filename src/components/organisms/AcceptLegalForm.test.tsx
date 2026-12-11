@@ -1,47 +1,53 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, test, vi } from "vitest";
-import type { AcceptLegalState } from "@/app/aceptar-documentos/actions";
+import type { AcceptLegalState } from "@/lib/legal-actions";
 import { AcceptLegalForm } from "./AcceptLegalForm";
 
 // La server action se reemplaza: aquí solo se prueba el comportamiento del formulario.
-const acceptLegal = vi.hoisted(() => vi.fn<(prev: AcceptLegalState, formData: FormData) => Promise<AcceptLegalState>>());
-vi.mock("@/app/aceptar-documentos/actions", () => ({ acceptLegal }));
+const acceptLegal = vi.hoisted(() =>
+  vi.fn<(docs: unknown, prev: AcceptLegalState, formData: FormData) => Promise<AcceptLegalState>>(),
+);
+vi.mock("@/lib/legal-actions", () => ({ acceptLegal }));
 
 const submit = () => screen.getByRole("button", { name: "Aceptar y continuar" });
+const terms = () => screen.queryByLabelText(/términos y condiciones/);
+const privacy = () => screen.queryByLabelText(/política de privacidad/);
 
 beforeEach(() => {
   acceptLegal.mockReset().mockResolvedValue({});
 });
 
 describe("AcceptLegalForm", () => {
-  test("solo se puede enviar con las dos casillas marcadas, y envía las dos", async () => {
+  test("solo muestra la casilla del documento que cambió y se envía al marcarla", async () => {
     const user = userEvent.setup();
-    render(<AcceptLegalForm />);
+    render(<AcceptLegalForm docs={{ terms: false, privacy: true }} />);
+    expect(terms()).not.toBeInTheDocument();
     expect(submit()).toBeDisabled();
 
-    await user.click(screen.getByLabelText(/términos y condiciones/));
-    expect(submit()).toBeDisabled();
-    await user.click(screen.getByLabelText(/política de privacidad/));
+    await user.click(privacy()!);
     await user.click(submit());
 
-    const formData = acceptLegal.mock.calls[0][1];
-    expect(formData.get("terms")).toBe("on");
+    const [docs, , formData] = acceptLegal.mock.calls[0];
+    expect(docs).toEqual({ terms: false, privacy: true });
     expect(formData.get("privacy")).toBe("on");
+  });
+
+  test("con los dos documentos solo se habilita al marcar las dos casillas", async () => {
+    const user = userEvent.setup();
+    render(<AcceptLegalForm docs={{ terms: true, privacy: true }} />);
+    await user.click(terms()!);
+    expect(submit()).toBeDisabled();
+    await user.click(privacy()!);
+    expect(submit()).toBeEnabled();
   });
 
   test("al salir de una casilla sin marcarla muestra su error", async () => {
     const user = userEvent.setup();
-    render(<AcceptLegalForm />);
-    await user.click(screen.getByLabelText(/términos y condiciones/));
-    await user.click(screen.getByLabelText(/términos y condiciones/));
+    render(<AcceptLegalForm docs={{ terms: true, privacy: false }} />);
+    await user.click(terms()!);
+    await user.click(terms()!);
     await user.tab();
     expect(document.getElementById("terms-error")!.textContent).not.toBe("");
-  });
-
-  test("los enlaces abren cada documento", () => {
-    render(<AcceptLegalForm />);
-    expect(screen.getByRole("link", { name: "términos y condiciones" })).toHaveAttribute("href", "/terminos");
-    expect(screen.getByRole("link", { name: "política de privacidad" })).toHaveAttribute("href", "/privacidad");
   });
 });

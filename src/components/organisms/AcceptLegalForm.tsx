@@ -2,17 +2,18 @@
 
 import Link from "next/link";
 import { useActionState, useState } from "react";
-import { acceptLegal, type AcceptLegalState } from "@/app/aceptar-documentos/actions";
 import { Button } from "@/components/atoms/Button";
 import { AcceptCheckbox } from "@/components/molecules/AcceptCheckbox";
+import type { LegalDocs } from "@/lib/legal";
+import { acceptLegal, type AcceptLegalState } from "@/lib/legal-actions";
 import { validateField } from "@/lib/registration";
 
 type Field = "terms" | "privacy";
-const LINK = "inline-block py-3 -my-3 font-semibold underline underline-offset-4";
+const LINK = "inline-block font-semibold underline underline-offset-4";
 
-// Las dos casillas del registro, para aceptar las versiones nuevas de los términos y de la privacidad.
-export function AcceptLegalForm() {
-  const [state, formAction, pending] = useActionState<AcceptLegalState, FormData>(acceptLegal, {});
+// Las casillas del registro, solo para los documentos que cambiaron (docs), para aceptar sus versiones nuevas.
+export function AcceptLegalForm({ docs }: { docs: LegalDocs }) {
+  const [state, formAction, pending] = useActionState<AcceptLegalState, FormData>(acceptLegal.bind(null, docs), {});
   const [checked, setChecked] = useState<Record<Field, boolean>>({ terms: false, privacy: false });
   // Una casilla muestra su error al salir de ella sin marcarla, como en el registro.
   const [touched, setTouched] = useState<Partial<Record<Field, boolean>>>({});
@@ -30,23 +31,27 @@ export function AcceptLegalForm() {
   return (
     <form action={formAction} className="flex w-full max-w-sm flex-col gap-2" noValidate>
       <div className="flex flex-col">
-        <AcceptCheckbox {...checkbox("terms")}>
-          Acepto los{" "}
-          <Link href="/terminos" target="_blank" rel="noopener noreferrer" className={LINK}>
-            términos y condiciones
-          </Link>
-        </AcceptCheckbox>
-        <AcceptCheckbox {...checkbox("privacy")}>
-          Acepto la{" "}
-          <Link href="/privacidad" target="_blank" rel="noopener noreferrer" className={LINK}>
-            política de privacidad
-          </Link>
-        </AcceptCheckbox>
+        {docs.terms && (
+          <AcceptCheckbox {...checkbox("terms")}>
+            Acepto los{" "}
+            <Link href="/terminos" target="_blank" rel="noopener noreferrer" className={LINK}>
+              términos y condiciones
+            </Link>
+          </AcceptCheckbox>
+        )}
+        {docs.privacy && (
+          <AcceptCheckbox {...checkbox("privacy")}>
+            Acepto la{" "}
+            <Link href="/privacidad" target="_blank" rel="noopener noreferrer" className={LINK}>
+              política de privacidad
+            </Link>
+          </AcceptCheckbox>
+        )}
       </div>
 
       {!pending && state.error && <p className="text-sm text-danger" role="alert">{state.error}</p>}
 
-      <Button type="submit" disabled={!checked.terms || !checked.privacy || pending} className="mt-2">
+      <Button type="submit" disabled={(docs.terms && !checked.terms) || (docs.privacy && !checked.privacy) || pending} className="mt-2">
         {pending ? "Guardando..." : "Aceptar y continuar"}
       </Button>
     </form>

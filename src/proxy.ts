@@ -28,7 +28,7 @@ export async function proxy(request: NextRequest) {
   const isAuthenticated = Boolean(data?.claims);
   const { pathname } = request.nextUrl;
 
-  const signedInOnly = ["/inicio", "/completar-perfil", "/aceptar-documentos"];
+  const signedInOnly = ["/inicio", "/completar-perfil"];
   if (!isAuthenticated && signedInOnly.some((path) => pathname.startsWith(path))) {
     return NextResponse.redirect(new URL("/ingresar", request.url));
   }

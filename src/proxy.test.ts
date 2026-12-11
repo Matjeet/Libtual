@@ -39,10 +39,6 @@ describe("proxy", () => {
     expect(redirectedTo(await visit("/nueva-contrasena"))).toBeNull();
   });
 
-  test("sin sesión, la página para aceptar los documentos lleva al login", async () => {
-    expect(redirectedTo(await visit("/aceptar-documentos"))).toBe("http://localhost:3000/ingresar");
-  });
-
   test("sin sesión, la raíz se queda en la raíz y /inicio lleva al login", async () => {
     expect(redirectedTo(await visit("/"))).toBeNull();
     expect(redirectedTo(await visit("/inicio"))).toBe("http://localhost:3000/ingresar");
