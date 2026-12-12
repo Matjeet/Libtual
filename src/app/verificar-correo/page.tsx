@@ -14,7 +14,7 @@ export default function VerifyEmailPage() {
   return (
     <AuthTemplate
       title="Confirma tu correo"
-      brandTitle="¡Ya casi tienes tu librería!"
+      brandTitle="¡Ya casi tienes tu estantería!"
       brandDescription="Solo falta confirmar que el correo es tuyo."
       formSide="right"
       showSignIn

@@ -7,6 +7,8 @@ import { LoginForm } from "./LoginForm";
 // La server action se reemplaza: aquí solo se prueba el comportamiento del formulario.
 const login = vi.hoisted(() => vi.fn<(prev: LoginState, formData: FormData) => Promise<LoginState>>());
 vi.mock("@/app/ingresar/actions", () => ({ login }));
+const recovery = vi.hoisted(() => ({ requestRecoveryCode: vi.fn(), verifyRecoveryCode: vi.fn() }));
+vi.mock("@/app/ingresar/recovery-actions", () => recovery);
 
 const email = () => screen.getByLabelText("Correo electrónico");
 const password = () => screen.getByLabelText("Contraseña");
@@ -24,6 +26,31 @@ beforeEach(() => {
 });
 
 describe("LoginForm", () => {
+  test("el enlace para recuperar la contraseña abre el modal con el correo escrito", async () => {
+    const user = userEvent.setup();
+    render(<LoginForm />);
+    await user.type(email(), "ana@correo.com");
+    await user.click(screen.getByRole("button", { name: "¿Olvidaste tu contraseña?" }));
+    expect(screen.getByRole("dialog")).toHaveAccessibleName("Recupera tu contraseña");
+    expect(document.getElementById("recovery-email")).toHaveValue("ana@correo.com");
+  });
+
+  test("enviar el modal de recuperación no envía el login", async () => {
+    recovery.requestRecoveryCode.mockResolvedValue({ expiresAt: new Date(Date.now() + 15 * 60_000).toISOString() });
+    recovery.verifyRecoveryCode.mockResolvedValue({ error: "El código no es correcto o ya no sirve. Revísalo o pide uno nuevo." });
+    const user = userEvent.setup();
+    render(<LoginForm />);
+    await fillValid(user);
+    await user.click(screen.getByRole("button", { name: "¿Olvidaste tu contraseña?" }));
+    await user.click(screen.getByRole("button", { name: "Enviar código" }));
+    await screen.findByRole("heading", { name: "Escribe el código" });
+    await user.keyboard("123456");
+    await user.click(screen.getByRole("button", { name: "Continuar" }));
+    await screen.findByText(/El código no es correcto/);
+    expect(recovery.verifyRecoveryCode).toHaveBeenCalled();
+    expect(login).not.toHaveBeenCalled();
+  });
+
   test("el botón está deshabilitado hasta tener un correo válido y una contraseña", async () => {
     const user = userEvent.setup();
     render(<LoginForm />);

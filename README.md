@@ -1,6 +1,6 @@
 # Libtual
 
-**Libtual es tu librería virtual.** Guarda los libros que leíste, los que estás leyendo y los que quieres leer, cada uno con su portada, tu comentario y tu cita favorita, en una habitación con estantería que decoras a tu gusto.
+**Libtual es tu estantería virtual.** Guarda los libros que leíste, los que estás leyendo y los que quieres leer, cada uno con su portada, tu comentario y tu cita favorita, en una habitación que decoras a tu gusto.
 
 👉 Pruébala en **[libtual.com](https://libtual.com)**.
 
@@ -14,6 +14,7 @@
 - **Ordenar** los libros arrastrándolos, o con la pizarra por fecha y por género.
 - **Decorar tu habitación** con cuadros del mercado de arte.
 - **Elegir el tema** claro, oscuro o el del sistema.
+- **Ingresar con tu correo o con Google,** y recuperar o cambiar tu contraseña con un código que llega a tu correo.
 
 Las novedades de cada versión están en el [CHANGELOG](CHANGELOG.md).
 
@@ -44,7 +45,7 @@ npm run dev                  # http://localhost:3000
 | `SUPABASE_SECRET_KEY` | Clave secreta del proyecto. Solo la usa el servidor, para crear las cuentas y revisar los códigos de confirmación del correo. |
 | `EMAIL_API_KEY` | API key de [Resend](https://resend.com), el proveedor que envía los correos. |
 
-Las de Supabase están en el panel del proyecto, en *Project Settings → API Keys*. Para enviar correos, el dominio `libtual.com` debe estar verificado en Resend. Nunca subas `.env` ni `.env.local` al repositorio.
+Las de Supabase están en el panel del proyecto, en *Project Settings → API Keys*. Para enviar correos, el dominio `libtual.com` debe estar verificado en Resend. El ingreso con Google no usa variables propias: el client ID y el secret de Google van en Supabase (*Authentication → Providers → Google*), y la URL `/auth/callback` de cada entorno debe estar en *Authentication → URL Configuration → Redirect URLs*. Nunca subas `.env` ni `.env.local` al repositorio.
 
 El esquema de la base de datos no forma parte de este repositorio.
 

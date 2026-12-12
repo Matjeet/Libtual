@@ -5,12 +5,14 @@ import { useEffect, useEffectEvent, useRef, useState, useTransition } from "reac
 import { Button } from "@/components/atoms/Button";
 import { Flag } from "@/components/atoms/Flag";
 import { ThemeSwitcher } from "@/components/molecules/ThemeSwitcher";
+import { ChangePassword } from "@/components/organisms/ChangePassword";
 import { DeleteAccount } from "@/components/organisms/DeleteAccount";
 import { signOut } from "@/lib/auth";
 import { checkUsername, updateUsername } from "@/lib/profile";
 import { usernameError } from "@/lib/registration";
 
-export type Profile = { email: string; username: string; countryCode: string; countryName: string };
+// hasPassword: la cuenta tiene contraseña (registro con correo); si ingresó solo con Google, no.
+export type Profile = { email: string; username: string; countryCode: string; countryName: string; hasPassword: boolean };
 
 // Menú del perfil en el header: se abre sobre la página actual, sin navegar.
 export function ProfileMenu({ profile }: { profile: Profile }) {
@@ -196,7 +198,9 @@ export function ProfileMenu({ profile }: { profile: Profile }) {
                 {checking ? "Verificando..." : "Guardar"}
               </Button>
             )}
-            <DeleteAccount />
+            {/* Quien ingresa solo con Google no tiene contraseña que cambiar. */}
+            {profile.hasPassword && <ChangePassword email={profile.email} />}
+            <DeleteAccount withPassword={profile.hasPassword} />
           </div>
         </div>
       )}

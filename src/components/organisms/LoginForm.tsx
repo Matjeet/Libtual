@@ -5,6 +5,7 @@ import { login, type LoginState } from "@/app/ingresar/actions";
 import { Button } from "@/components/atoms/Button";
 import { Input } from "@/components/atoms/Input";
 import { FormField } from "@/components/molecules/FormField";
+import { PasswordRecovery } from "@/components/organisms/PasswordRecovery";
 import { validateLogin, validateLoginField, type LoginField, type LoginValues } from "@/lib/login";
 
 type Flags = Partial<Record<LoginField, boolean>>;
@@ -66,6 +67,9 @@ export function LoginForm() {
           onChange={(event) => change("password")(event.target.value)} onBlur={touch("password")}
           aria-invalid={Boolean(errors.password)} aria-describedby="password-error" />
       </FormField>
+
+      {/* El modal trae el correo que esté escrito en ese momento. */}
+      <PasswordRecovery email={values.email} />
 
       {!pending && state.error && <p className="text-sm text-danger" role="alert">{state.error}</p>}
 

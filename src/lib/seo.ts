@@ -8,11 +8,34 @@ export const SITE_URL = "https://libtual.com";
 export const PUBLIC_PATHS = ["/", "/ingresar", "/registro", "/terminos", "/privacidad"];
 
 // La imagen al compartir, generada por app/opengraph-image.
-const SHARE_IMAGE = { url: "/opengraph-image", width: 1200, height: 630, alt: "Libtual: tu librería virtual de libros leídos y por leer" };
+const SHARE_IMAGE = { url: "/opengraph-image", width: 1200, height: 630, alt: "Libtual: tu estantería virtual de libros leídos y por leer" };
 
-export const HOME_TITLE = "Libtual: tu librería virtual de libros leídos y por leer";
+export const HOME_TITLE = "Libtual: tu estantería virtual de libros leídos y por leer";
 export const HOME_DESCRIPTION =
-  "Libtual es tu librería virtual: guarda los libros que leíste, los que estás leyendo y los que quieres leer, y comparte tu opinión con otros lectores.";
+  "Libtual es tu estantería virtual gratuita: guarda los libros que leíste, los que estás leyendo y los que quieres leer, con tu opinión y tu cita favorita.";
+
+// Datos estructurados de la portada (JSON-LD): Libtual como sitio y como aplicación web gratuita. El < se escapa, como
+// pide la guía de Next, para que ningún texto pueda cerrar la etiqueta <script> donde se inserta.
+export function homeJsonLd(description = HOME_DESCRIPTION) {
+  const data = {
+    "@context": "https://schema.org",
+    "@graph": [
+      { "@type": "WebSite", name: "Libtual", url: SITE_URL, inLanguage: "es" },
+      {
+        "@type": "WebApplication",
+        name: "Libtual",
+        url: SITE_URL,
+        description,
+        applicationCategory: "LifestyleApplication",
+        operatingSystem: "Web",
+        inLanguage: "es",
+        isAccessibleForFree: true,
+        offers: { "@type": "Offer", price: "0", priceCurrency: "COP" },
+      },
+    ],
+  };
+  return JSON.stringify(data).replace(/</g, "\\u003c");
+}
 
 // Metadatos de una página pública: título (sin "| Libtual"; sin título, el de la portada), descripción y canonical.
 // Open Graph y X (al compartir el enlace) repiten título y descripción: Next no los toma solos, y si los heredara del

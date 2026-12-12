@@ -3,6 +3,9 @@ import { ageOn } from "./age.ts";
 
 export type RegisterField = "email" | "password" | "username" | "country" | "birthDate" | "terms" | "privacy";
 export type RegisterValues = Record<RegisterField, string>;
+// Datos que se piden al completar el perfil tras ingresar con Google: todo menos el correo y la contraseña.
+export type ProfileField = Exclude<RegisterField, "email" | "password">;
+export type ProfileValues = Record<ProfileField, string>;
 export type Country = { code: string; name: string; adultAge: number };
 
 export const PASSWORD_RULES = [
@@ -21,6 +24,12 @@ const DATE = /^\d{4}-\d{2}-\d{2}$/;
 export function emailError(value: string): string | undefined {
   if (!value) return "El correo es obligatorio.";
   if (!EMAIL.test(value)) return "El correo no es válido. Debe tener el formato nombre@dominio.com.";
+}
+
+// La confirmación de la contraseña nueva (al recuperarla).
+export function confirmPasswordError(password: string, confirm: string): string | undefined {
+  if (!confirm) return "Confirma tu contraseña.";
+  if (confirm !== password) return "Las contraseñas no coinciden.";
 }
 
 // Compartida con la edición del perfil.
@@ -47,10 +56,10 @@ export type ValidationOptions = {
 
 export function validateField(
   field: RegisterField,
-  values: RegisterValues,
+  values: Partial<RegisterValues>,
   { country, minAdultAge, today = new Date().toISOString().slice(0, 10) }: ValidationOptions = {},
 ): string | undefined {
-  const value = field === "password" ? values.password : values[field].trim();
+  const value = field === "password" ? (values.password ?? "") : (values[field] ?? "").trim();
 
   switch (field) {
     case "email":
@@ -87,7 +96,8 @@ export function validateField(
   }
 }
 
-export function validateAll(values: RegisterValues, options?: ValidationOptions) {
+// Valida solo los campos presentes en values (sin correo ni contraseña al completar el perfil).
+export function validateAll(values: Partial<RegisterValues>, options?: ValidationOptions) {
   const errors: Partial<Record<RegisterField, string>> = {};
   for (const field of Object.keys(values) as RegisterField[]) {
     const error = validateField(field, values, options);

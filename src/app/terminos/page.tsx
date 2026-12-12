@@ -15,7 +15,7 @@ export default function TermsPage() {
     <LegalTemplate title="Términos y condiciones" version={TERMS_VERSION} updated={TERMS_UPDATED}>
       <LegalSection title="1. Quién presta el servicio">
         <p>
-          Libtual (libtual.com) es una librería virtual creada y administrada por {LEGAL_OWNER}, persona natural con domicilio en Colombia. En estos
+          Libtual (libtual.com) es una estantería virtual creada y administrada por {LEGAL_OWNER}, persona natural con domicilio en Colombia. En estos
           términos, «Libtual», «nosotros» y «nuestro» se refieren a su responsable. Puedes escribirnos a <LegalEmail />.
         </p>
       </LegalSection>
@@ -33,14 +33,17 @@ export default function TermsPage() {
 
       <LegalSection title="3. Quién puede usar Libtual">
         <p>
-          Debes ser mayor de edad según la ley de tu país. Por eso el registro pide tu país y tu fecha de nacimiento. Los datos que das al registrarte
+          Debes ser mayor de edad según la ley de tu país. Por eso te pedimos tu país y tu fecha de nacimiento al registrarte o, si ingresas
+          con Google, al completar tu perfil. Los datos que das al registrarte
           deben ser verdaderos.
         </p>
       </LegalSection>
 
       <LegalSection title="4. Tu cuenta">
         <ul className="flex flex-col gap-2">
-          <li>Cada cuenta es personal. Eres responsable de lo que se haga con ella y de mantener tu contraseña en secreto.</li>
+          <li>Cada cuenta es personal. Eres responsable de lo que se haga con ella y de mantener en secreto tu contraseña o el acceso a la cuenta de Google con la que
+            ingresas.</li>
+          <li>Si olvidas tu contraseña o quieres cambiarla, puedes elegir una nueva con un código que te enviamos a tu correo.</li>
           <li>Tu nombre de usuario no puede suplantar a otra persona ni ser ofensivo.</li>
           <li>Si crees que alguien entró a tu cuenta sin permiso, escríbenos de inmediato.</li>
         </ul>
@@ -64,7 +67,7 @@ export default function TermsPage() {
             Nos das permiso, gratuito y no exclusivo, para guardarlo y mostrarlo dentro de Libtual, solo para que el servicio funcione. Ese permiso
             termina cuando lo borras o eliminas tu cuenta.
           </li>
-          <li>Hoy tu librería solo la ves tú. Si en el futuro otros lectores pueden verla, lo diremos en estos términos antes de que aplique.</li>
+          <li>Hoy tu estantería solo la ves tú. Si en el futuro otros lectores pueden verla, lo diremos en estos términos antes de que aplique.</li>
           <li>
             Eres responsable de lo que publicas. Las citas de libros deben ser fragmentos breves e indicar su fuente, como permite la ley de derechos de
             autor.
@@ -95,7 +98,7 @@ export default function TermsPage() {
       <LegalSection title="9. Uso de bots">
         <p>
           No está permitido usar bots ni programas automáticos para crear cuentas o registrar contenido de forma masiva dentro de Libtual, como libros en
-          la librería. Si notamos un abuso de bots, Libtual podrá tomar las medidas que considere necesarias para mitigar la situación.
+          la estantería. Si notamos un abuso de bots, Libtual podrá tomar las medidas que considere necesarias para mitigar la situación.
         </p>
       </LegalSection>
 
@@ -119,7 +122,14 @@ export default function TermsPage() {
       <LegalSection title="12. Eliminar tu cuenta">
         <p>
           Puedes eliminar tu cuenta cuando quieras desde tu perfil. Al hacerlo se borran de forma permanente tus datos y tus libros. Podemos suspender o
-          eliminar una cuenta que incumpla estos términos; salvo en casos graves, te avisaremos antes por correo.
+          eliminar una cuenta que incumpla estos términos; salvo en casos graves, te avisaremos antes por correo. Si no terminas de registrarte en
+          los 7 días siguientes (no confirmas tu correo o, si ingresas con Google, no completas tu perfil), tu registro se elimina y tendrás que
+          registrarte desde el principio. Una cuenta sin confirmar también se elimina antes si el dueño de ese correo ingresa con Google o recupera la
+          contraseña, como explica la{" "}
+          <Link href="/privacidad" className={LEGAL_LINK}>
+            política de privacidad
+          </Link>
+          .
         </p>
       </LegalSection>
 

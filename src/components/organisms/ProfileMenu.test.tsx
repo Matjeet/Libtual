@@ -14,8 +14,10 @@ const signOut = vi.hoisted(() => vi.fn(async () => {}));
 vi.mock("@/lib/auth", () => ({ signOut }));
 // El flujo de eliminación se prueba en DeleteAccount.test.tsx.
 vi.mock("@/components/organisms/DeleteAccount", () => ({ DeleteAccount: () => <button type="button">Eliminar cuenta</button> }));
+// El flujo del cambio de contraseña se prueba en ChangePassword.test.tsx.
+vi.mock("@/components/organisms/ChangePassword", () => ({ ChangePassword: () => <button type="button">Cambiar contraseña</button> }));
 
-const PROFILE: Profile = { email: "ana@correo.com", username: "ana_23", countryCode: "CO", countryName: "Colombia" };
+const PROFILE: Profile = { email: "ana@correo.com", username: "ana_23", countryCode: "CO", countryName: "Colombia", hasPassword: true };
 
 const trigger = () => screen.getByRole("button", { name: "Mi perfil" });
 const usernameInput = () => screen.getByLabelText("Nombre de usuario");
@@ -38,6 +40,18 @@ beforeEach(() => {
 });
 
 describe("ProfileMenu", () => {
+  test("muestra Cambiar contraseña solo si la cuenta tiene contraseña", async () => {
+    const user = userEvent.setup();
+    const { unmount } = render(<ProfileMenu profile={PROFILE} />);
+    await user.click(trigger());
+    expect(within(menu()).getByRole("button", { name: "Cambiar contraseña" })).toBeInTheDocument();
+    unmount();
+
+    render(<ProfileMenu profile={{ ...PROFILE, hasPassword: false }} />);
+    await user.click(trigger());
+    expect(within(menu()).queryByRole("button", { name: "Cambiar contraseña" })).not.toBeInTheDocument();
+  });
+
   test("al pulsar el icono muestra correo, nombre de usuario y país sin navegar", async () => {
     const user = userEvent.setup();
     render(<ProfileMenu profile={PROFILE} />);

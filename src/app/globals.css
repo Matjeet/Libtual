@@ -47,6 +47,8 @@
   --primary-foreground: var(--palette-1);
   --secondary: var(--palette-3);
   --secondary-foreground: var(--ink);
+  /* Secondary como texto o borde sobre fondos claros (botón con borde): oscurecido para pasar AA; en oscuro es el mismo. */
+  --secondary-strong: color-mix(in oklab, var(--secondary) 45%, black);
   --accent: var(--palette-4);
   /* Bloques sólidos sobre el fondo (formularios): un poco más claros que el fondo, en ambos modos. */
   --card: color-mix(in oklab, var(--palette-2) 30%, white);
@@ -82,6 +84,7 @@
     --primary: var(--palette-1);
     --primary-foreground: var(--ink);
     --card: color-mix(in oklab, var(--palette-5) 65%, black);
+    --secondary-strong: var(--secondary);
     --header: color-mix(in oklab, var(--palette-5) 55%, black);
     --danger: #fda29b;
     --success: #6fdd8b;
@@ -97,6 +100,7 @@
   --color-primary-foreground: var(--primary-foreground);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary-strong: var(--secondary-strong);
   --color-accent: var(--accent);
   --color-card: var(--card);
   --color-header: var(--header);
@@ -357,4 +361,79 @@ body {
   background-image:
     repeating-linear-gradient(90deg, rgb(255 255 255 / 0.06) 0 1px, transparent 1px 7px),
     repeating-linear-gradient(90deg, rgb(0 0 0 / 0.14) 0 1px, transparent 1px 11px);
+}
+
+/*
+ * Portada: el scroll se detiene en la primera pantalla, en la tarjeta de funciones (centrada) y en el pie de página
+ * (Footer lleva snap-end). Solo mientras HomeHero marca <html> con data-home-scroll, así que las demás páginas no
+ * cambian. Si la tarjeta es más alta que la pantalla (celulares), el navegador deja moverse libremente dentro de ella:
+ * el primer scroll la deja arriba y se lee completa. En pantallas de menos de 640 px de alto (celular horizontal) la
+ * primera pantalla no cabe: ahí no hay detención ni desvanecido del hero, para que "Comenzar" y la flecha se vean enteros.
+ */
+@media (height >= 40rem) {
+  html[data-home-scroll] {
+    scroll-snap-type: y mandatory;
+  }
+}
+
+/* Detención del inicio: un marcador de alto 0 antes de la primera pantalla. Su margen lleva el punto al inicio de la
+   página (se recorta a 0). No va en el hero: con el margen sería más alto que la pantalla y el navegador lo trataría
+   como un área en la que se puede detener en cualquier punto (por ejemplo, a 64 px del inicio). */
+[data-snap-start] {
+  scroll-snap-align: start;
+  scroll-margin-top: 50vh;
+}
+
+/* La pantalla de funciones: su contenedor ocupa una pantalla (bajo el header) y centra la tarjeta adentro, así que
+   detenerse en su inicio la deja centrada aunque debajo no haya espacio para centrarla con scroll-snap-align: center.
+   Si la tarjeta es más alta que la pantalla (celulares), el contenedor crece con ella y queda arriba. Va en el
+   contenedor y no en la tarjeta, que se mueve con el parallax. */
+[data-snap-features] {
+  scroll-snap-align: start;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html[data-home-scroll] {
+    scroll-behavior: smooth;
+  }
+
+  /* Parallax: el hero baja más lento que la página y se desvanece mientras la tarjeta sube y aparece. Sin soporte de
+     animaciones ligadas al scroll (Firefox) o con "reducir movimiento", no se anima nada. */
+  @supports (animation-timeline: view()) {
+    /* El hero solo se desvanece donde hay detención (640 px de alto o más): en pantallas bajas no cabe y se recorre. */
+    @media (height >= 40rem) {
+      [data-parallax="hero"] {
+        animation: home-hero-out linear both;
+        animation-timeline: scroll(root);
+        animation-range: 0 70vh;
+      }
+    }
+
+    /* Desde 2xl el main tiene zoom 1.3 y el rango se multiplica por él: se divide para que el hero termine igual. */
+    @media (width >= 96rem) and (height >= 40rem) {
+      [data-parallax="hero"] {
+        animation-range: 0 calc(70vh / 1.3);
+      }
+    }
+
+    [data-parallax="features"] {
+      animation: home-features-in linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 80%;
+    }
+  }
+}
+
+@keyframes home-hero-out {
+  to {
+    transform: translateY(40%);
+    opacity: 0;
+  }
+}
+
+@keyframes home-features-in {
+  from {
+    transform: translateY(25%);
+    opacity: 0;
+  }
 }

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { startTransition, useActionState, useEffect, useRef, useState, type FormEvent } from "react";
+import { completeProfile } from "@/app/completar-perfil/actions";
 import { register, type RegisterState } from "@/app/registro/actions";
 import { Button } from "@/components/atoms/Button";
 import { Input } from "@/components/atoms/Input";
@@ -10,17 +11,21 @@ import { CountrySelect } from "@/components/molecules/CountrySelect";
 import { DateField } from "@/components/molecules/DateField";
 import { FormField } from "@/components/molecules/FormField";
 import { PasswordRules } from "@/components/molecules/PasswordRules";
-import { validateAll, validateField, type Country, type RegisterField, type RegisterValues } from "@/lib/registration";
+import { validateAll, validateField, type Country, type ProfileValues, type RegisterField, type RegisterValues } from "@/lib/registration";
 
 type Flags = Partial<Record<RegisterField, boolean>>;
+// Al completar el perfil no hay correo ni contraseña: sin esas llaves, validateAll no las valida.
+type FormValues = ProfileValues & Partial<Pick<RegisterValues, "email" | "password">>;
 
-const EMPTY: RegisterValues = { email: "", password: "", username: "", country: "", birthDate: "", terms: "", privacy: "" };
+const EMPTY_PROFILE: ProfileValues = { username: "", country: "", birthDate: "", terms: "", privacy: "" };
+const EMPTY: RegisterValues = { email: "", password: "", ...EMPTY_PROFILE };
 const ALL_TOUCHED: Flags = { email: true, password: true, username: true, country: true, birthDate: true, terms: true, privacy: true };
 const TEXT_FIELDS = ["email", "password", "username", "birthDate"] as const;
 
-export function RegisterForm({ countries }: { countries: Country[] }) {
-  const [state, formAction, pending] = useActionState<RegisterState, FormData>(register, {});
-  const [values, setValues] = useState(EMPTY);
+// completeProfile: tras el primer ingreso con Google se piden los mismos datos, sin correo ni contraseña.
+export function RegisterForm({ countries, completeProfile: isCompleting = false }: { countries: Country[]; completeProfile?: boolean }) {
+  const [state, formAction, pending] = useActionState<RegisterState, FormData>(isCompleting ? completeProfile : register, {});
+  const [values, setValues] = useState<FormValues>(isCompleting ? EMPTY_PROFILE : EMPTY);
   // Un campo muestra su error al salir de él (touched), no mientras se escribe.
   const [touched, setTouched] = useState<Flags>({});
   // Campos editados desde la última respuesta del servidor: su error de servidor (p. ej. usuario en uso) ya no aplica.
@@ -33,9 +38,10 @@ export function RegisterForm({ countries }: { countries: Country[] }) {
   // Los inputs no son controlados: si el usuario escribió antes de hidratar, el texto sigue en el DOM y se recupera aquí.
   useEffect(() => {
     const data = new FormData(formRef.current!);
-    const typed = Object.fromEntries(TEXT_FIELDS.map((field) => [field, String(data.get(field) ?? "")]));
+    const fields = isCompleting ? TEXT_FIELDS.filter((field) => field !== "email" && field !== "password") : TEXT_FIELDS;
+    const typed = Object.fromEntries(fields.map((field) => [field, String(data.get(field) ?? "")]));
     setValues((current) => ({ ...current, ...typed }));
-  }, []);
+  }, [isCompleting]);
 
   const country = countries.find((item) => item.code === values.country);
   // Si la fecha se llena antes que el país, ya se avisa con la edad mínima de los países habilitados.
@@ -77,20 +83,24 @@ export function RegisterForm({ countries }: { countries: Country[] }) {
 
   return (
     <form ref={formRef} onSubmit={onSubmit} noValidate className="flex w-full max-w-sm flex-col gap-2">
-      <FormField id="email" label="Correo electrónico" error={errors.email}>
-        <Input id="email" name="email" type="email" autoComplete="email" required
-          onChange={(event) => change("email")(event.target.value)} onBlur={touch("email")}
-          aria-invalid={Boolean(errors.email)} aria-describedby="email-error" />
-      </FormField>
+      {!isCompleting && (
+        <>
+          <FormField id="email" label="Correo electrónico" error={errors.email}>
+            <Input id="email" name="email" type="email" autoComplete="email" required
+              onChange={(event) => change("email")(event.target.value)} onBlur={touch("email")}
+              aria-invalid={Boolean(errors.email)} aria-describedby="email-error" />
+          </FormField>
 
-      <FormField id="password" label="Contraseña" error={errors.password}>
-        <Input id="password" name="password" type="password" autoComplete="new-password" required maxLength={20}
-          onChange={(event) => change("password")(event.target.value)}
-          onFocus={() => setPasswordFocused(true)}
-          onBlur={() => { setPasswordFocused(false); touch("password")(); }}
-          aria-invalid={Boolean(errors.password)} aria-describedby={passwordFocused ? "password-rules password-error" : "password-error"} />
-        {passwordFocused && <PasswordRules id="password-rules" password={values.password} />}
-      </FormField>
+          <FormField id="password" label="Contraseña" error={errors.password}>
+            <Input id="password" name="password" type="password" autoComplete="new-password" required maxLength={20}
+              onChange={(event) => change("password")(event.target.value)}
+              onFocus={() => setPasswordFocused(true)}
+              onBlur={() => { setPasswordFocused(false); touch("password")(); }}
+              aria-invalid={Boolean(errors.password)} aria-describedby={passwordFocused ? "password-rules password-error" : "password-error"} />
+            {passwordFocused && <PasswordRules id="password-rules" password={values.password ?? ""} />}
+          </FormField>
+        </>
+      )}
 
       <FormField id="username" label="Nombre de usuario" error={errors.username}>
         <Input id="username" name="username" autoComplete="username" required maxLength={20}
@@ -115,7 +125,7 @@ export function RegisterForm({ countries }: { countries: Country[] }) {
         <AcceptCheckbox id="terms" error={errors.terms} checked={values.terms === "on"}
           onChange={(checked) => change("terms")(checked ? "on" : "")} onBlur={touch("terms")}>
           Acepto los{" "}
-          <Link href="/terminos" target="_blank" rel="noopener noreferrer" className="inline-block py-3 -my-3 font-semibold underline underline-offset-4">
+          <Link href="/terminos" target="_blank" rel="noopener noreferrer" className="inline-block font-semibold underline underline-offset-4">
             términos y condiciones
           </Link>
         </AcceptCheckbox>
@@ -123,7 +133,7 @@ export function RegisterForm({ countries }: { countries: Country[] }) {
         <AcceptCheckbox id="privacy" error={errors.privacy} checked={values.privacy === "on"}
           onChange={(checked) => change("privacy")(checked ? "on" : "")} onBlur={touch("privacy")}>
           Acepto la{" "}
-          <Link href="/privacidad" target="_blank" rel="noopener noreferrer" className="inline-block py-3 -my-3 font-semibold underline underline-offset-4">
+          <Link href="/privacidad" target="_blank" rel="noopener noreferrer" className="inline-block font-semibold underline underline-offset-4">
             política de privacidad
           </Link>
         </AcceptCheckbox>
@@ -133,7 +143,7 @@ export function RegisterForm({ countries }: { countries: Country[] }) {
 
       {/* Solo se habilita con todo lleno y válido; antes de hidratar (values vacíos) también queda deshabilitado. */}
       <Button type="submit" disabled={!isValid || pending} className="mt-2">
-        {pending ? "Creando cuenta..." : "Crear cuenta"}
+        {isCompleting ? (pending ? "Guardando..." : "Guardar y entrar") : pending ? "Creando cuenta..." : "Crear cuenta"}
       </Button>
     </form>
   );

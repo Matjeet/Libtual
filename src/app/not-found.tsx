@@ -15,7 +15,7 @@ export default function NotFound() {
         <BrokenShelfIllustration className="h-36 w-[155px]" />
         <h1 className="text-3xl font-semibold tracking-tight md:text-4xl">No encontramos esta página</h1>
         <p className="max-w-md text-lg text-foreground/80">
-          Puede que el enlace esté mal escrito o que la página ya no exista. Vuelve al inicio para seguir armando tu librería.
+          Puede que el enlace esté mal escrito o que la página ya no exista. Vuelve al inicio para seguir armando tu estantería.
         </p>
         <Link href="/" className={buttonClasses()}>
           Volver al inicio
