@@ -6,7 +6,7 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y l
 
 ## [Sin publicar]
 
-## [1.3.0] - 2026-12-10
+## [1.3.0] - 2026-12-11
 
 ### Agregado
 
@@ -23,7 +23,7 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y l
 - La portada dice en su título principal que Libtual es una estantería virtual, explica al bajar qué puedes hacer (registrar lecturas, escribir tu opinión y tus citas, ordenar tu estantería y decorar tu habitación) e incluye datos estructurados para los buscadores. Ya no promete ver las estanterías de otros lectores, que todavía no existe.
 - En la portada, una flecha invita a bajar y, al hacer scroll, el inicio se desvanece con un efecto parallax mientras aparece lo que puedes hacer en Libtual, que se detiene centrado en la pantalla (en celulares queda arriba para leerlo completo). Con "reducir movimiento" activado no hay animaciones.
 - La política de privacidad pasa a la versión 2.0: agrega a Google como proveedor y los datos que entrega, los códigos y la cookie para recuperar o cambiar la contraseña, y cuándo se borran las cuentas sin confirmar o sin terminar.
-- Los términos pasan a la versión 1.1: hablan de "estantería", del ingreso con Google y de la recuperación y el cambio de la contraseña.
+- Los términos pasan a la versión 1.1: hablan de "estantería", del ingreso con Google, de la recuperación y el cambio de la contraseña y del borrado de los registros sin terminar.
 
 ## [1.2.0] - 2026-12-07
 
