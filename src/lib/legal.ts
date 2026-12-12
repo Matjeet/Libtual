@@ -6,9 +6,9 @@ export const LEGAL_EMAIL = "contacto@libtual.com";
 // datos, que es la que el registro guarda como aceptada. Al cambiar un documento se suben las dos juntas.
 // La fecha (YYYY-MM-DD) es la de su última actualización, la que se muestra en la página.
 export const TERMS_VERSION = "1.1";
-export const TERMS_UPDATED = "2026-12-10";
+export const TERMS_UPDATED = "2026-12-11";
 export const PRIVACY_VERSION = "2.0";
-export const PRIVACY_UPDATED = "2026-12-10";
+export const PRIVACY_UPDATED = "2026-12-11";
 
 // Enlaces a los documentos legales: el pie de página (sin sesión) y el menú legal del header (con sesión).
 export const LEGAL_PAGES = [

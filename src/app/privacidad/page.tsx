@@ -39,7 +39,7 @@ export default function PrivacyPage() {
             <strong>Si ingresas con Google:</strong> Google nos entrega tu correo, tu nombre y tu foto de perfil, que quedan guardados con tu cuenta; en
             Libtual solo usamos el correo. No recibimos tu contraseña de Google. El nombre de usuario, el país y la fecha de nacimiento nos los das tú al
             completar tu perfil, y en ese paso aceptas los términos y esta política. Si no completas tu perfil, tu cuenta queda sin terminar: no la usamos
-            para nada y la borramos, con lo que Google nos entregó, a los 7 días.
+            para nada y la borramos, con lo que Google nos entregó, a los 7 días o en cuanto eliges usar otra cuenta.
           </li>
           <li>
             <strong>Códigos de confirmación:</strong> un código de 6 dígitos que te enviamos para confirmar tu correo (al registrarte o si ingresas sin haberlo confirmado),
@@ -107,10 +107,18 @@ export default function PrivacyPage() {
 
       <LegalSection title="6. Cuánto tiempo los guardamos">
         <p>
-          Mientras tengas tu cuenta. Si la eliminas, tus datos y tus libros se borran de forma permanente. Si una cuenta nunca confirmó su correo, se borra con
-          todos sus datos (perfil, libros y cuadros) cuando el dueño de ese correo lo demuestra: al ingresar con Google o al escribir el código para
-          recuperar la contraseña. Así nadie puede quedarse con una cuenta creada con un correo ajeno. Las copias de seguridad de los proveedores
+          Mientras tengas tu cuenta. Si la eliminas, tus datos y tus libros se borran de forma permanente. Las copias de seguridad de los proveedores
           pueden tardar un tiempo limitado en borrarse. La base de datos de Libtual estará vigente mientras el servicio funcione.
+        </p>
+        <p>
+          Si no terminas de registrarte, borramos tu registro de la base de datos a los 7 días y tendrás que registrarte desde el principio. Con
+          correo y contraseña, el registro termina cuando confirmas tu correo; el plazo cuenta desde que llenas el formulario de registro. Con Google,
+          termina cuando completas tu perfil; el plazo cuenta desde que ingresas por primera vez. Antes de terminar el registro no puedes entrar a tu
+          estantería, así que no se pierde ningún libro: solo los datos que diste al registrarte.
+        </p>
+        <p>
+          Una cuenta que no ha confirmado su correo también se borra antes de los 7 días si el dueño de ese correo lo demuestra: al ingresar con
+          Google o al escribir el código para recuperar la contraseña. Así nadie puede quedarse con una cuenta creada con un correo ajeno.
         </p>
       </LegalSection>
 
