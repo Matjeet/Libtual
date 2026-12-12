@@ -15,7 +15,7 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y l
 - Recuperación de la contraseña desde `/ingresar` ("¿Olvidaste tu contraseña?"): Libtual envía un código de 6 dígitos al correo y, con el código correcto, se elige la contraseña nueva en `/nueva-contrasena`. Al guardarla se entra a `/inicio` y se cierran las sesiones abiertas en otros dispositivos. Si la cuenta solo usa Google, llega un correo que explica cómo ingresar. Si la cuenta nunca confirmó su correo, se elimina y hay que crearla de nuevo.
 - Cambio de la contraseña desde el menú del perfil ("Cambiar contraseña", solo en cuentas con contraseña): Libtual envía un código al correo de la cuenta y, con el código correcto, el mismo modal pide la contraseña nueva. Al guardarla se cierran todas las sesiones y se vuelve a entrar a `/inicio`.
 - Quien aceptó una versión anterior de los términos o de la privacidad ve al entrar un modal que dice qué documento cambió y debe aceptarlo para seguir usando su estantería.
-- Si alguien ingresa con Google y no completa su perfil, su cuenta se borra al pulsar "Usar otra cuenta" o, si no vuelve, a los 7 días.
+- Los registros sin terminar se borran a los 7 días: con correo y contraseña, si no se confirma el correo; con Google, si no se completa el perfil (o en cuanto se pulsa "Usar otra cuenta").
 
 ### Cambiado
 
